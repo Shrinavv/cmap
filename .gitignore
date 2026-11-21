@@ -1,2 +1,7 @@
 .env
 node_modules/
+backend/controllers/arc_concentController.js
+backend/controllers/mailSend.py
+backend/controllers/newconsentController.js
+backend/controllers/newoldcontroller.js
+backend/utils/find_dpdp_contact.py
