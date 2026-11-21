@@ -1,6 +1,6 @@
 # CMAP Docs
 
-Start with the [main README](../README.md) if you just want to run the project.
+Start with the [main README](../Readme.md) if you just want to run the project.
 
 These docs are split in three parts, one for each piece of CMAP, plus pages that cover everything together.
 
