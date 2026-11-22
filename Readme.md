@@ -197,4 +197,4 @@ cmap/
 
 ## Author
 
-Shriyansh Bole. The `package.json` files say the licence is ISC.
+Shriyansh Bole. The licence is ISC.
