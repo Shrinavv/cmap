@@ -3,52 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cookie CMP v2</title>
+  <title>CMAP privacy report</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="container">
-    <h1>Cookie CMP Dashboard v2</h1>
+    <h1>CMAP - What is this site taking?</h1>
+    <div id="siteLine" class="site-line"></div>
 
-    <!-- AUTH SECTION -->
-    <div id="authSection">
-      <div class="controls">
-        <input type="email" id="loginEmail" placeholder="Email">
-        <input type="password" id="loginPassword" placeholder="Password">
-      </div>
-      <div class="controls">
-        <button id="loginBtn">Login</button>
-        <button id="registerBtn">Register</button>
-      </div>
-      <p id="authMessage" style="color:red;text-align:center;margin-top:8px;"></p>
-    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="report">Privacy report</button>
+      <button class="tab" data-tab="cookies">Cookies</button>
+      <button class="tab" data-tab="account">Account</button>
+    </nav>
 
-    <!-- MAIN DASHBOARD SECTION -->
-    <div id="mainSection" class="hidden">
+    <!-- REPORT -->
+    <section id="tab-report" class="panel">
+      <div id="reportRoot" class="muted">Scanning this page...</div>
+    </section>
+
+    <!-- COOKIES (the original cookie manager) -->
+    <section id="tab-cookies" class="panel hidden">
       <div class="controls">
         <input type="text" id="searchInput" placeholder="Search by domain or name...">
-        <button id="clearFilteredBtn" disabled>Delete All Filtered ⚠️</button>
-        <button id="syncBtn">Sync to Dashboard</button>
-        <button id="logoutBtn">Logout</button>
+        <button id="clearFilteredBtn" class="btn danger" disabled>Delete all filtered</button>
       </div>
-
       <div class="table-wrapper">
         <table id="cookieTable">
           <thead>
-            <tr>
-              <th>Domain</th>
-              <th>Name</th>
-              <th>Expiration</th>
-              <th>Secure</th>
-              <th>Actions</th>
-            </tr>
+            <tr><th>Domain</th><th>Name</th><th>Purpose</th><th>Expires</th><th>Action</th></tr>
           </thead>
           <tbody id="cookieTableBody"></tbody>
         </table>
       </div>
-    </div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section id="tab-account" class="panel hidden">
+      <div id="loggedOut">
+        <p class="muted">Log in to save reports to your dashboard. The privacy report itself works without an account.</p>
+        <div class="controls">
+          <input type="email" id="loginEmail" placeholder="Email">
+          <input type="password" id="loginPassword" placeholder="Password (8+ characters)">
+        </div>
+        <div class="controls">
+          <button id="loginBtn" class="btn">Login</button>
+          <button id="registerBtn" class="btn">Register</button>
+        </div>
+      </div>
+      <div id="loggedIn" class="hidden">
+        <p>Logged in as <strong id="whoami"></strong></p>
+        <div class="controls">
+          <button id="syncBtn" class="btn">Sync cookie list (names only)</button>
+          <button id="logoutBtn" class="btn">Logout</button>
+        </div>
+      </div>
+      <p id="authMessage" class="msg"></p>
+
+      <details class="settings">
+        <summary>Server addresses</summary>
+        <label>Backend API <input type="text" id="backendUrlInput" placeholder="http://localhost:5000/api"></label>
+        <label>Dashboard <input type="text" id="dashboardUrlInput" placeholder="http://localhost:5173"></label>
+        <button id="saveCfgBtn" class="btn">Save addresses</button>
+      </details>
+    </section>
   </div>
 
+  <script src="rules.js"></script>
   <script src="auth.js"></script>
   <script src="popup.js"></script>
 </body>

@@ -39,6 +39,7 @@ return (
 
     <form
       onSubmit={handleLogin}
+      autoComplete="off"
       style={{
         display: "flex",
         flexDirection: "column",
@@ -47,6 +48,8 @@ return (
     >
       <input
         type="email"
+        name="login-email"
+        autoComplete="off"
         placeholder="Email"
         value={email}
         onChange={e => setEmail(e.target.value)}
@@ -61,6 +64,8 @@ return (
 
       <input
         type="password"
+        name="login-password"
+        autoComplete="new-password"
         placeholder="Password"
         value={password}
         onChange={e => setPassword(e.target.value)}

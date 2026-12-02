@@ -1,17 +1,22 @@
 # Backend: Grievance email
 
+The same crawler is used in two places:
+
+1. **When a user files a grievance** (`POST /consent/grievance`): it finds the email addresses and the backend sends the complaint.
+2. **When the extension asks "Find grievance contact"** (`GET /reports/contact/:domain`): it only **finds** addresses and shows them. Nothing is emailed.
+
+All of the crawler code is in `backend/controllers/consentController.js` (the function `findDpdpContacts`, also used by `reportController.js`).
+
 When a user files a grievance, the backend does two things:
 
 1. **Saves it** in the database. This always happens first.
 2. **Tries to email the website.** This happens in the background after the answer is already sent. If it fails, the grievance stays saved. Nothing is shown to the user. The only trace is a line in the backend terminal.
 
-All of this code is in `backend/controllers/consentController.js`.
-
 ## Step 1: find who to email
 
 The backend reads the website like a visitor and looks for a privacy officer email.
 
-1. **Open the home page.** It tries `https://domain`, then `https://www.domain`, then `http://domain`. If none opens, it gives up and uses the guessed emails (see below).
+1. **Open the home page.** It tries `https://domain`, then `https://www.domain`, then `http://domain`. If none opens, it gives up.
 2. **Follow useful links.** It looks at links with words like *privacy*, *grievance*, *DPO*, *data protection officer*, *nodal officer*, *legal*, *contact*. Links in the footer or menu count more.
 3. **Go one level deeper.** On those pages it follows links with words like *dpo*, *grievance*, *redressal*, *india*, *addendum*, *contact*, *rights*.
 4. **If the home page has no such links** (for example when the footer is built by JavaScript), it tries common paths like `/privacy-policy`, `/grievance-redressal`, `/contact-us`.
@@ -24,11 +29,13 @@ The backend reads the website like a visitor and looks for a privacy officer ema
    - it belongs to the same website.
    Emails starting with `noreply` or `no-reply` are ignored.
 8. **Pick up to 3 emails.** High confidence first, then medium.
-9. **If nothing was found,** it guesses these four:
+9. **If nothing was found, when filing a grievance,** the backend guesses these four and sends to them:
    - `grievance@domain`
    - `dpo@domain`
    - `privacy@domain`
    - `support@domain`
+
+   The extension's "Find grievance contact" does **not** show these guesses. It shows only addresses actually found, or "none found".
 
 ### Limits (so it cannot run forever)
 
@@ -41,6 +48,7 @@ The backend reads the website like a visitor and looks for a privacy officer ema
 | Time for the whole search | 40 seconds |
 | Biggest page read | 5 MB |
 | PDF pages read | 40 |
+| Contact searches per user | 1 every 10 seconds (extension route only) |
 
 ## Safety rules in the crawler
 
@@ -52,10 +60,10 @@ The backend reads the website like a visitor and looks for a privacy officer ema
 
 - Sent with Nodemailer through **Gmail**, using `EMAIL_USER` and `EMAIL_PASS` from `.env`.
 - Sent from: `"Cookie CMP" <EMAIL_USER>`.
-- Subject: `DPDP Act Grievance: <subject> [<domain>]`.
+- Subject: `DPDP Act Grievance: <subject> [<domain>]`. Line breaks in the subject are removed and it is cut to 150 characters.
 - Body: a short letter addressed to "Grievance Officer / DPO" with the domain, subject, description and the grievance ID. It asks them to answer within the time set by the DPDP Act, 2023.
 
-The subject and description are put into the email as typed.
+The domain, subject and description are **escaped** before going into the HTML email, so special characters typed by a user cannot add links or markup to a message sent from your account.
 
 ## What the replies do
 
@@ -76,7 +84,7 @@ Other lines you may see:
 
 | Line | Meaning |
 |---|---|
-| `homepage could not be fetched` | The site did not open. Guessed emails are used. |
+| `homepage could not be fetched` | The site did not open. When filing a grievance, guessed emails are used. |
 | `skipped: not a crawlable domain name` | The domain text is not a valid website name. |
 | `Email sending failed (non-blocking)` | Gmail refused or `EMAIL_USER`/`EMAIL_PASS` are empty or wrong. The grievance is still saved. |
 | `blocked non-public address` (with `DPDP_DEBUG=1`) | The site points to a private address. |

@@ -64,6 +64,8 @@ Open `.env` and replace each `<...>` with a real value.
 | `EMAIL_USER` | The Gmail address that will send complaint emails. | Only for sending email. |
 | `EMAIL_PASS` | A Gmail **App Password** (not your normal password). | Only for sending email. |
 | `DPDP_DEBUG` | Put `1` to print every web page the email finder visits. Anything else is off. | Optional. |
+| `CORS_ORIGINS` | The dashboard address(es) allowed to call the server, separated by commas. Default `http://localhost:5173`. | Optional. Needed if the dashboard runs on another address or port. |
+| `EXTENSION_ID` | The ID of your extension (from `chrome://extensions`). If set, only that extension may call the server. If empty, any browser extension may. | Optional. |
 | `DPDP_ALLOW_PRIVATE_HOSTS` | Put `1` to let the email finder visit `localhost` and private addresses. For local testing only. | Optional. Not in the sample file. |
 
 Example:
@@ -75,9 +77,13 @@ JWT_SECRET=my super secret sentence 12345
 EMAIL_USER=
 EMAIL_PASS=
 DPDP_DEBUG=1
+CORS_ORIGINS=http://localhost:5173
+EXTENSION_ID=
 ```
 
-> **Important:** The dashboard and the extension both call `http://localhost:5000`. If you change `PORT`, you must also change it in two other places. See [Known limits](../known-limits.md#the-backend-address-is-written-in-two-files).
+> **Important:** The dashboard calls `http://localhost:5000` from `dashboard/src/api/client.js`. If you change `PORT`, change it there too. In the extension you can change the address in the popup (Account tab, Server addresses). See [Known limits](../known-limits.md).
+
+> If the dashboard shows "Network Error" after you change its port, add the new address to `CORS_ORIGINS`.
 
 ### How to get a Gmail App Password (only if you want emails)
 
@@ -105,9 +111,19 @@ MongoDB Atlas connected
 
 ## 6. Check that it works
 
-Open http://localhost:5000/api/auth/login in a browser. You will see `Cannot GET /api/auth/login`. That is fine. It means the server is running (that URL only accepts POST). The backend has no home page.
+Open http://localhost:5000/api/reports in a browser. You will see `{"message":"No token"}`. That is fine. It means the server is running and the reports URLs exist. The backend has no home page.
 
 For a real check, see [testing.md](../testing.md).
+
+## 7. Make an admin (optional)
+
+There is no built-in admin account. Register a normal user first (on the dashboard or in the extension), then:
+
+```
+node scripts/makeAdmin.js you@example.com
+```
+
+It prints `you@example.com is now an admin`. Log out and in again so the dashboard sees the new role.
 
 ## Stopping
 

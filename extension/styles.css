@@ -1,195 +1,92 @@
-/* ==========================================================================
-   Universal Browser Extension Styles (Chrome, Firefox, Edge)
-   ========================================================================== */
+/* Popup styles. Chrome sizes the popup from html/body, so the size is set here. */
+* { box-sizing: border-box; }
 
-* {
-  box-sizing: border-box;
-}
-
-/* CHROME FIX: Chrome ignores manifest height; it looks here.
-   FIREFOX FIX: Firefox needs a defined height to trigger scrollbars.
-*/
-html {
-  width: 720px;
-  height: 600px;
-  margin: 0;
-  padding: 0;
-}
+html { width: 720px; height: 600px; margin: 0; padding: 0; }
 
 body {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
+  width: 100%; height: 100%; margin: 0; padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: #f3f4f6; 
-  color: #1f2937;
-  overflow: hidden; 
+  font-size: 13px; background: #f3f4f6; color: #1f2937; overflow: hidden;
 }
 
-.container {
-  display: flex;
-  flex-direction: column;
-  height: 100vh; 
-  padding: 16px;
-}
+.container { display: flex; flex-direction: column; height: 100vh; padding: 12px 16px; }
+.hidden { display: none !important; }
+.muted { color: #6b7280; }
+.small { font-size: 11px; }
 
-h1 {
-  font-size: 1.25rem;
-  margin: 0 0 12px 0;
-  flex-shrink: 0;
-  text-align: center;
-}
+h1 { font-size: 1.1rem; margin: 0 0 2px 0; text-align: center; flex-shrink: 0; }
+h2 { font-size: 0.95rem; margin: 18px 0 6px; }
+.site-line { text-align: center; color: #6b7280; font-size: 12px; margin-bottom: 8px; flex-shrink: 0; min-height: 15px; }
 
-/* ────────────────────────────────────────────────
-   Controls (Search Bar)
-   ──────────────────────────────────────────────── */
-.controls {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-  flex-shrink: 0; 
-}
+/* tabs */
+.tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-shrink: 0; }
+.tab { flex: 1; padding: 8px; border: 0; border-radius: 6px; background: #e5e7eb; cursor: pointer; font-size: 13px; }
+.tab.active { background: #111827; color: #fff; }
 
-#searchInput {
-  flex: 1;
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-}
+.panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
 
-/* ────────────────────────────────────────────────
-   The Scrollable Area (Universal Fix)
-   ──────────────────────────────────────────────── */
-.table-wrapper {
-  flex: 1 1 auto;   
-  overflow-y: auto; 
-  overflow-x: hidden;
-  min-height: 0;    /* The "Secret" fix for Flexbox scrolling */
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
+/* buttons + inputs */
+.controls { display: flex; gap: 8px; margin-bottom: 10px; }
+.controls.wrap { flex-wrap: wrap; }
+.controls input, .settings input {
+  flex: 1; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 4px; width: 100%;
 }
+.btn {
+  background: #000; color: #fff; border: 2px solid #000; border-radius: 20px;
+  padding: 0.45rem 0.9rem; cursor: pointer; transition: box-shadow 0.3s ease-in-out;
+}
+.btn:hover:not(:disabled) { box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.danger { background: #b91c1c; border-color: #b91c1c; }
+.btn.small { padding: 0.2rem 0.6rem; font-size: 12px; }
 
+.msg { text-align: center; margin: 8px 0; color: #166534; }
+.msg.err { color: #b91c1c; }
+.settings { margin-top: 20px; }
+.settings label { display: block; margin: 8px 0; font-size: 12px; }
 
+/* cards */
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+.head { display: flex; gap: 14px; align-items: center; }
+.headtext { flex: 1; }
+.headline { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.grade { width: 72px; height: 72px; border-radius: 12px; color: #fff; text-align: center; padding-top: 8px; flex-shrink: 0; }
+.grade .letter { font-size: 30px; font-weight: 700; line-height: 1.1; }
+.grade .score { font-size: 11px; opacity: 0.9; }
+.g-A { background: #15803d; } .g-B { background: #65a30d; } .g-C { background: #ca8a04; }
+.g-D { background: #ea580c; } .g-E { background: #b91c1c; }
+.caveat { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 6px; padding: 6px 10px; margin-top: 6px; font-size: 12px; }
 
-/* Table Layout */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed; /* Prevents table from jumping widths */
-}
+/* data chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 4px 10px; border-radius: 14px; font-size: 12px; cursor: help; border: 1px solid transparent; }
+.chip.risk0 { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+.chip.risk1 { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+.chip.risk2 { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+.chip.risk3 { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
 
-thead {
-  position: sticky;
-  top: 0;
-  background: #f9fafb;
-  z-index: 20;
-}
+/* tables */
+.table-wrapper { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; overflow-x: hidden; }
+#tab-cookies .table-wrapper { height: calc(100% - 56px); overflow-y: auto; }
+.small-table { max-height: 220px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead { position: sticky; top: 0; background: #f9fafb; z-index: 2; }
+th { padding: 8px; border-bottom: 2px solid #e5e7eb; font-size: 11px; text-transform: uppercase; color: #6b7280; text-align: left; }
+td { padding: 7px 8px; border-bottom: 1px solid #f3f4f6; font-size: 12px; word-wrap: break-word; overflow-wrap: anywhere; }
+tr.bad td { background: #fef2f2; }
 
-th {
-  padding: 10px;
-  border-bottom: 2px solid #e5e7eb;
-  text-align: left;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  color: #6b7280;
-  text-align: center;
-}
+/* checks */
+.check { display: flex; gap: 10px; background: #fff; border: 1px solid #e5e7eb; border-left-width: 4px; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; }
+.check.st-pass { border-left-color: #16a34a; } .check.st-warn { border-left-color: #ca8a04; }
+.check.st-fail { border-left-color: #dc2626; } .check.st-info { border-left-color: #2563eb; }
+.check.st-na, .check.st-unknown { border-left-color: #9ca3af; }
+.ico { width: 20px; flex-shrink: 0; }
+.ctitle { font-weight: 600; }
+.sec { font-weight: 400; color: #6b7280; font-size: 11px; margin-left: 8px; }
+.cplain { margin-top: 2px; }
+.check ul { margin: 4px 0 0 16px; padding: 0; font-size: 12px; word-break: break-all; }
+details summary { cursor: pointer; color: #2563eb; font-size: 12px; margin-top: 4px; }
 
-td {
-  padding: 10px;
-  border-bottom: 1px solid #f3f4f6;
-  font-size: 0.9rem;
-  word-wrap: break-word; /* Ensures long cookie names don't break layout */
-  text-align: center;
-
-}
-
-/* Specific Column Widths */
-.col-domain { width: 30%; }
-.col-name   { width: 40%; }
-.col-action { width: 30%; text-align: center; }
-/* Custom Scrollbar for a modern look across browsers */
-.table-wrapper::-webkit-scrollbar {
-  width: 8px;
-}
-.table-wrapper::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-.table-wrapper::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 4px;
-}
-.table-wrapper::-webkit-scrollbar-thumb:hover {
-  background: #bbb;
-}
-#clearFilteredBtn{
-  background-color: rgb(0, 0, 0);
-  color: white;
-  border-style: none;
-  border-radius: 20px;
-  border: 2px solid black;
-  padding: 0.5rem;
-  transition: box-shadow 0.3s ease-in-out;
-}
-#clearFilteredBtn:hover{
-  box-shadow: 0 5px 10px rgba(0,0,0,0.3);
-}
-.delete-btn{
-    background-color: rgb(0, 0, 0);
-  color: white;
-  border-style: none;
-  border-radius: 20px;
-  border: 2px solid black;
-  padding: 0.5rem;
-  transition: 0.3s ease-in-out;
-}
-#loginBtn{
-      background-color: rgb(0, 0, 0);
-  color: white;
-  border-style: none;
-  border-radius: 20px;
-  border: 2px solid black;
-  padding: 0.5rem;
-  transition: 0.3s ease-in-out;
-}
-#registerBtn{
-      background-color: rgb(0, 0, 0);
-  color: white;
-  border-style: none;
-  border-radius: 20px;
-  border: 2px solid black;
-  padding: 0.5rem;
-  transition: 0.3s ease-in-out;
-}
-#syncBtn{
-    background-color: rgb(0, 0, 0);
-  color: white;
-  border-style: none;
-  border-radius: 20px;
-  border: 2px solid black;
-  padding: 0.5rem;
-  transition: 0.3s ease-in-out;
-}
-#logoutBtn{
-      background-color: rgb(0, 0, 0);
-  color: white;
-  border-style: none;
-  border-radius: 20px;
-  border: 2px solid black;
-  padding: 0.5rem;
-  transition: 0.3s ease-in-out;
-}
-#loginEmail{
-  flex: 1;
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-}
-#loginPassword{
-  flex: 1;
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-}
+/* thin scrollbars */
+.panel::-webkit-scrollbar, .table-wrapper::-webkit-scrollbar { width: 8px; }
+.panel::-webkit-scrollbar-thumb, .table-wrapper::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }

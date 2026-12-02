@@ -40,6 +40,7 @@ const Register = () => {
 
       <form
         onSubmit={handleRegister}
+        autoComplete="off"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -61,6 +62,8 @@ const Register = () => {
 
         <input
           type="email"
+          name="register-email"
+          autoComplete="off"
           placeholder="Email"
           value={email}
           onChange={e => setEmail(e.target.value)}
@@ -75,6 +78,8 @@ const Register = () => {
 
         <input
           type="password"
+          name="register-password"
+          autoComplete="new-password"
           placeholder="Password"
           value={password}
           onChange={e => setPassword(e.target.value)}

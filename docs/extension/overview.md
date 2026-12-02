@@ -2,60 +2,51 @@
 
 The extension is a small add-on for Chrome, Edge, Brave and other Chromium browsers. It lives in the `extension/` folder. It is plain JavaScript, no build step, no `npm install`.
 
-It is a **Manifest V3** extension. The name shown in the browser is **Cookie CMP Dashboard v2** (version 2.0).
+It is a **Manifest V3** extension. The name shown in the browser is **CMAP - Privacy Report (DPDP)** (version 3.0). It needs **Chrome 111 or newer**.
 
 ## What it does
 
-1. Log in or register (same accounts as the dashboard).
-2. Lists **every cookie in your browser** (all websites).
-3. Search the list by domain or name.
-4. Delete one cookie.
-5. Delete all cookies currently shown after a search.
-6. **Sync to Dashboard**: sends all cookies to the backend so you can see them on the dashboard.
-
-The list is read fresh each time you open the popup, so it is always current at that moment. It does not update while the popup is open.
+1. **Privacy report for the current website.** It shows the data the page takes, which outside companies receive data, which cookies were set, and a set of DPDP Act checks with a grade from A to E. This works **without an account**.
+2. **Cookie manager.** Lists the cookies in your browser with a guessed purpose, lets you search and delete them.
+3. **Account tab.** Log in to save reports to your dashboard, sync cookie names, and set the server addresses.
+4. **Grievance helpers.** "Find grievance contact" asks the backend to search the site for a DPO or grievance email. "File a grievance" opens the dashboard form with the domain already filled in.
+5. **Badge.** The icon shows a red number: how many tracking-type outside services the current page contacted.
 
 ## Files
 
 ```
 extension/
-├── manifest.json     the add-on description and permissions
-├── popup.html        the popup window
-├── popup.js          list, search, delete, sync, login buttons
-├── auth.js           talks to the backend: login, register, sync; saves the token
-├── styles.css        looks
-└── background.js     a service-worker script that is NOT connected right now
+├── manifest.json     the add-on description, permissions and which scripts run where
+├── background.js     service worker: watches network requests and cookie changes per tab, builds reports
+├── hook.js           runs inside the page: sees location, camera/mic, clipboard, canvas reads, JS cookies, storage writes
+├── content.js        reads forms, the cookie banner, privacy / grievance links; notices Accept / Reject clicks
+├── rules.js          tracker list, cookie database, form-field detectors, banner and link patterns
+├── analyzer.js       turns what was seen into the report, DPDP checks and score
+├── popup.html        the popup window (three tabs)
+├── popup.js          the popup logic
+├── auth.js           login and every call to the backend
+└── styles.css        looks
 ```
+
+`rules.js`, `analyzer.js` and `auth.js` are plain scripts that attach themselves to one shared object called `CMAP`. That is how three different places (service worker, page script, popup) can share the same code without a build tool.
 
 ## Permissions it asks for (`manifest.json`)
 
 | Permission | Why |
 |---|---|
-| `cookies` | Read and delete cookies. |
-| `storage` | Remember your login token in the browser. |
-| `tabs`, `activeTab` | Listed in the manifest. The current code does not use tab features. |
-| `<all_urls>` (host permission) | Needed to read cookies of every website. |
+| `cookies` | Read cookie names and flags (never values for the report) and delete cookies in the Cookies tab. |
+| `storage` | Remember your login token and server addresses (`storage.local`), and each tab's observations while the service worker sleeps (`storage.session`). |
+| `tabs` | Know the address of the tab you are looking at. |
+| `webRequest` | **Observe** (not block, not change) the requests a page makes. This is how third parties are found. |
+| `webNavigation` | Know when a new page starts loading, so each visit starts with a clean slate. |
+| `<all_urls>` (host permission) | Needed for all of the above on every website. |
 
-Because it can read all cookies, only install it from code you trust and have read.
+Because it can see which websites you visit and what they load, only install it from code you trust and have read. All analysis happens **inside your browser**. Nothing is sent anywhere unless you press **Save to dashboard**, **Sync**, or **Find grievance contact**.
 
 ## What is stored where
 
-- **Browser storage (`chrome.storage.local`):** your `token` and `user`. Removed on Logout.
-- **Backend:** the cookies you sync (values cut to 100 characters).
-- Nothing else is saved by the extension.
+- **`chrome.storage.session`** (cleared when the browser closes): per-tab observations (host names contacted, counts, times, form field *types*, banner info) and the time each cookie first appeared. No cookie values, no text you typed.
+- **`chrome.storage.local`**: your `token`, `user`, and optional `backendUrl` / `dashboardUrl`. Removed on Logout (the addresses stay).
+- **Backend** (only when you press a button): a summary of the report, or cookie names with purpose labels.
 
-## About `background.js`
-
-`background.js` has code for getting and deleting cookies by message. But `manifest.json` does not have a `background` entry, so the browser never loads it. The popup does all the work by itself. It is safe to ignore.
-
-## The backend address
-
-`auth.js` line 2 has:
-
-```js
-const BACKEND_URL = 'http://localhost:5000/api';
-```
-
-So the extension only works with a backend on port 5000 on the same computer unless you change that line.
-
-Next: [Install](install.md)
+Next: [How it works](how-it-works.md)

@@ -43,6 +43,16 @@ const Navbar = () => {
           Dashboard
         </Link>
 
+        {/* NEW */}
+        <Link
+          to="/reports"
+          style={linkStyle('reports')}
+          onMouseEnter={() => setHovered('reports')}
+          onMouseLeave={() => setHovered(null)}
+        >
+          Reports
+        </Link>
+
         <Link
           to="/consent"
           style={linkStyle('consent')}

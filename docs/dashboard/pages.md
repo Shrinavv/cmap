@@ -5,6 +5,7 @@
 | `/login` | Login | No |
 | `/register` | Register | No |
 | `/` | My Synced Cookies | Yes |
+| `/reports` | Website Privacy Reports | Yes |
 | `/consent` | Consent and Grievances | Yes |
 | `/admin/grievances` | Admin: Manage All Grievances | Yes (data is admin only) |
 
@@ -15,6 +16,7 @@ If you open a "Yes" page without being logged in, you are sent to `/login`.
 Shown on every page except login and register.
 
 - **Dashboard** link goes to `/`.
+- **Reports** link goes to `/reports`.
 - **Consent** link goes to `/consent`.
 - **Admin Grievances** link goes to `/admin/grievances`. Only shown if your role is `admin`.
 - On the right: your role and name (or email if no name), and a red **Logout** button.
@@ -25,7 +27,7 @@ Email and password, then **Login**. A wrong login shows the server's message in 
 
 ## Register (`/register`)
 
-Name (optional), email, password, then **Register**. You are logged in straight away. There is a link to Login.
+Name (optional), email, password (8 or more characters), then **Register**. You are logged in straight away. A short password shows "Password must be at least 8 characters". There is a link to Login.
 
 ## My Synced Cookies (`/`)
 
@@ -34,18 +36,26 @@ Loads your cookies from the backend (`GET /cookies`) and shows a table.
 | Column | What it shows |
 |---|---|
 | Domain | The website the cookie belongs to. |
-| Name | The cookie name. Hover to see a short guess of what it is for. |
-| Value | The value, cut short (first 6 and last 6 characters with `...` in the middle if longer than 12). Under it, a small label: Secure / Session, Authentication, Analytics, Ads or Other. |
+| Name | The cookie name. |
+| Purpose | What the extension classified it as (Analytics, Advertising, Essential, ...), and the company if it was recognised. Tracking-type purposes (analytics, social, advertising, session recording) are shown in red. "Not classified" means the row has no purpose. |
 | Expiration | The date the cookie ends, or `Session`. |
 | Secure | Yes or No. |
 
-How the guesses work (they are only guesses, based on the cookie **name**):
-
-- A short list of known Google cookie names (`SID`, `HSID`, `SSID`, `APISID`, `SAPISID`, `NID`, `__Secure-1PSIDCC`, `__Secure-3PSIDCC`) has fixed descriptions.
-- Other names are matched by words in them: `sess` or `sid` = session, `auth` = authentication, `ga` or `track` = analytics or tracking, `pref` = preferences. Anything else says "General-purpose cookie (purpose unclear)".
-- Matching is loose. A name that merely contains `ga` or `sid` will match. Treat it as a hint, not a fact.
+There is **no Value column**. Cookie values are never sent to the server.
 
 The page does **not** refresh by itself. After a new sync in the extension, reload the page.
+
+## Website Privacy Reports (`/reports`)
+
+Lists the reports you saved from the extension (**Save to dashboard**), newest first, latest 100.
+
+Each card shows a coloured grade (A green to E red), the score, the website, the date, how many third parties, how many were tracking-type, and how many checks failed. **Click a card** to open it:
+
+- **Data this site takes:** the list of data labels.
+- **DPDP checks:** each check with ✅ ⚠️ ❌ ℹ️ ➖ and its law reference.
+- **Third parties:** a table with the service, purpose, number of calls, and whether it was contacted before the user's cookie choice (red rows).
+
+If there are none, the page tells you how to save one. Scores are indicative, see [DPDP checks](../extension/dpdp-checks.md).
 
 ## Consent and Grievances (`/consent`)
 
@@ -61,7 +71,7 @@ Right now this block is almost always empty and the Withdraw button does nothing
 
 Form with:
 
-- **Domain**, like `google.com` (required)
+- **Domain**, like `google.com` (required). If you came from the extension's **File a grievance** button, it is already filled in (the address carries `?domain=...`).
 - **Subject** (required)
 - **Description** (required)
 
@@ -79,7 +89,7 @@ This list does not auto-refresh when an admin changes something. Reload the page
 
 Address: `/admin/grievances`. Link is visible only to admins.
 
-**How to become admin:** register with the email `admin@cmp.com`. The backend gives that email the admin role.
+**How to become admin:** register normally, then in `backend/` run `node scripts/makeAdmin.js your@email`, and log out and in again. There is no automatic admin email any more.
 
 Table of every grievance from every user: user, domain, subject, description, status, admin reply.
 
@@ -92,6 +102,6 @@ If a non-admin opens this address by typing it in, the table stays empty (the ba
 
 ## Login state and the 7 day limit
 
-The token lasts 7 days. After that, pages stop loading data but the dashboard does not log you out by itself. Click **Logout** and log in again.
+The token lasts 7 days. After that, pages stop loading data but the dashboard does not log you out by itself. Click **Logout** and log in again. (The extension handles this better: it logs itself out and tells you.)
 
 Next: the [extension docs](../extension/overview.md).

@@ -1,17 +1,39 @@
 {
   "manifest_version": 3,
-  "name": "Cookie CMP Dashboard v2",
-  "version": "2.0",
+  "name": "CMAP - Privacy Report (DPDP)",
+  "version": "3.0",
+  "description": "Shows what data a website collects, who receives it, and how that compares with DPDP Act duties.",
+  "minimum_chrome_version": "111",
   "permissions": [
     "cookies",
-    "activeTab",
+    "storage",
     "tabs",
-    "storage"
+    "webRequest",
+    "webNavigation"
   ],
   "host_permissions": [
     "<all_urls>"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["hook.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["rules.js", "content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_title": "CMAP privacy report"
   }
 }

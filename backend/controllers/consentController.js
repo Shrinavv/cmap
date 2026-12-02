@@ -611,6 +611,12 @@ const findGrievanceRecipients = async (domain) => {
   return pickRecipients(candidates, domain);
 };
 
+// NEW: user-typed text is put into an HTML email, so special characters must be escaped
+// (otherwise a user could inject markup / links into mail sent from your account).
+const escapeHtml = (v) => String(v == null ? '' : v)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
 // Looks up the right contact and sends the notification email.
 // Never throws: a failure here must not affect the saved grievance.
 const notifyFiduciary = async ({ grievance, domain, subject, description }) => {
@@ -621,14 +627,14 @@ const notifyFiduciary = async ({ grievance, domain, subject, description }) => {
       await transporter.sendMail({
         from: `"Cookie CMP" <${process.env.EMAIL_USER}>`,
         to: possibleEmails,
-        subject: `DPDP Act Grievance: ${subject} [${domain}]`,
+        subject: `DPDP Act Grievance: ${String(subject).replace(/[\r\n]+/g, ' ').slice(0, 150)} [${domain}]`,
         html: `
             <h3>Dear Grievance Officer / DPO,</h3>
-            <p>A user has raised a grievance against your domain <strong>${domain}</strong> through our Consent Management Platform.</p>
+            <p>A user has raised a grievance against your domain <strong>${escapeHtml(domain)}</strong> through our Consent Management Platform.</p>
 
-            <p><strong>Subject:</strong> ${subject}</p>
+            <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
             <p><strong>Description:</strong></p>
-            <p>${description}</p>
+            <p>${escapeHtml(description)}</p>
 
             <p>Please respond as per the timelines prescribed under the DPDP Act, 2023.</p>
             <p><strong>Grievance ID:</strong> ${grievance._id}</p>
@@ -664,10 +670,13 @@ const recordConsent = async (req, res) => {
 const withdrawConsent = async (req, res) => {
   try {
     const { consentId } = req.body;
-    await Consent.findByIdAndUpdate(consentId, {
-      consentGiven: false,
-      withdrawnAt: Date.now()
-    });
+    // CHANGED: match on userId too, so one user cannot withdraw another user's consent.
+    const updated = await Consent.findOneAndUpdate(
+      { _id: consentId, userId: req.user._id },
+      { consentGiven: false, withdrawnAt: Date.now() },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ message: "Consent not found" });
     res.json({ success: true, message: "Consent withdrawn" });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -747,8 +756,10 @@ const updateGrievanceStatus = async (req, res) => {
 
     const updateData = {};
     if (status) updateData.status = status;
-    if (fiduciaryReply !== undefined) updateData.fiduciaryReply = fiduciaryReply;
-    updateData.repliedAt = Date.now();
+    if (fiduciaryReply !== undefined) {
+      updateData.fiduciaryReply = fiduciaryReply;
+      updateData.repliedAt = Date.now();      // CHANGED: only set when a reply is actually saved
+    }
 
     const grievance = await Grievance.findByIdAndUpdate(
       id,
@@ -794,5 +805,6 @@ module.exports = {
   getConsents,
   getGrievances,
   updateGrievanceStatus,
-  getAllGrievances     // ← Add this
+  getAllGrievances,
+  findDpdpContacts     // NEW: used by reportController ("Find grievance contact")
 };

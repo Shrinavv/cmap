@@ -13,11 +13,54 @@ Filing a grievance can send a **real email** to the website you name. For testin
 
 1. Backend: follow [backend setup](backend/setup.md), then run `npm run dev` in `backend/`.
    - Expect: `Backend running on http://localhost:5000`.
+   - Quick check in another terminal: `curl http://localhost:5000/api/reports` should print `{"message":"No token"}`.
 2. Dashboard: in a second terminal, `npm install` then `npm run dev` in `dashboard/`.
    - Expect: `Local: http://localhost:5173/`.
-3. Extension: load it as in [extension install](extension/install.md).
+3. Extension: load it as in [extension install](extension/install.md). Expect no red **Errors** button on its card.
 
-## Part 2: Test with the screens
+## Part 2: Test the privacy report (no account needed)
+
+### A. A busy website
+
+1. Open a busy site with trackers (a news or shopping site).
+2. **Reload it** (F5), wait about 5 seconds, and **do not click the cookie banner**.
+3. Click the extension icon.
+4. Expect:
+   - the red number on the icon is above 0,
+   - a grade (probably D or E) and a headline like "N outside service(s) receive data from this page...",
+   - coloured data labels, a "Who receives it" table with rows saying **No choice made yet**,
+   - a red **Consent before tracking** check.
+
+### B. Consent timing
+
+1. On the same site, click **Accept** on its cookie banner.
+2. Open the popup and click **Rescan**.
+3. Expect: the services that started earlier are still marked as before your choice (they fired before you clicked). The check text mentions what you chose.
+
+### C. A clean site
+
+1. Open `https://example.com`, reload, open the popup.
+2. Expect: grade **A** and "No outside services were contacted by this page."
+
+### D. A form site
+
+1. Open a sign-up page (do not type anything real).
+2. Reload and open the popup.
+3. Expect: labels such as Email address, Phone number or Date of birth under "Data this page takes", with "A ... field on this page" shown when you hover.
+
+### E. The "reload" warning
+
+1. Open a site, then reload the extension on `chrome://extensions` **without** reloading the site.
+2. Open the popup. Expect: a yellow note asking you to reload the page.
+
+## Part 3: Cookies tab
+
+1. Open the popup, then **Cookies**. Expect a table with a Purpose column.
+2. **Delete all filtered** must be greyed out while the search box is empty.
+3. Type `_ga` in the search. The button becomes active. Use a single row's **Delete** to remove one cookie (do not use Delete all filtered unless you want to be logged out of those sites).
+4. If you do click Delete all filtered, expect a confirmation with the number of cookies.
+
+## Part 4: Account, dashboard and saving
 
 ### A. Register and login on the dashboard
 
@@ -28,49 +71,40 @@ Filing a grievance can send a **real email** to the website you name. For testin
 5. Log in again with the same details. Expect: you get in.
 6. Try a wrong password. Expect: red text `Invalid credentials`.
 7. Try to register the same email again. Expect: red text `User already exists`.
+8. Try to register a new email with password `abc`. Expect: `Password must be at least 8 characters`.
 
-### B. Sync cookies from the extension
+### B. Log in on the extension and save
 
-1. Visit a few websites first so the browser has cookies.
-2. Open the extension popup. Log in with `test@example.com` / `test1234`.
-3. Expect: a table of cookies.
-4. Type `google` in the search box. Expect: only matching rows stay.
-5. Clear the search box. Click **Sync to Dashboard**.
-6. Expect: a popup message `Cookies synced to your dashboard!`.
-7. Go to the dashboard, log in as the same user, reload the page.
-8. Expect: the same cookies in the table. Hover over a name to see the tooltip.
+1. Popup, **Account** tab, log in with `test@example.com` / `test1234`. Expect: "Logged in."
+2. Go to **Privacy report** and click **Save to dashboard**. Expect: "Saved."
+3. On the dashboard, open **Reports** and reload. Expect: a card for that website. Click it to open the details.
+4. If you click **Save to dashboard** while logged out, expect to be moved to the Account tab with a message.
 
-### C. Delete cookies
+### C. Sync cookie names
 
-Careful, this really deletes cookies.
+1. Account tab, **Sync cookie list (names only)**. Expect: "N cookies synced (names only, no values)".
+2. Dashboard home, reload. Expect: cookies with a Purpose column and **no Value column**.
 
-1. Make a throwaway cookie: visit any small site you do not mind being logged out of.
-2. In the popup, search for that site's name.
-3. Click **Delete** on one row. Expect: the row disappears.
-4. Click **Delete All Filtered** with the search still filled. Expect: all visible rows disappear.
-5. Reopen the popup. Expect: those cookies are gone.
-6. Do **not** click **Delete All Filtered** with an empty search box unless you want to log out of everything.
+### D. Grievance contact and grievance
 
-### D. Grievance
-
-1. On the dashboard, open **Consent**.
-2. Fill: domain `example.com`, subject `Test`, description `This is a test`.
-3. Click **Submit & Notify Website**.
-4. Expect: a green message, the form clears, and the grievance appears under **Your Grievances** with status `NOTIFIED`.
-5. Look at the backend terminal. With `DPDP_DEBUG=1` you see the crawler lines. With empty email settings you see `Email sending failed (non-blocking)`. Both are expected.
-6. Try an empty domain or `localhost` (no dot). Expect: the form will not send, or red text `Failed to file grievance`.
+1. In the report, click **Find grievance contact**. Expect "Searching..." for up to 40 seconds, then a list of emails or "No grievance or DPO email found automatically". With `DPDP_DEBUG=1` the backend terminal shows the crawl.
+2. Click it twice quickly. Expect the second to fail with a "Please wait a few seconds" message.
+3. Click **File a grievance**. Expect: the dashboard opens `/consent?domain=...` with the domain already filled in.
+4. Fill subject `Test` and description `This is a test`, click **Submit & Notify Website**.
+5. Expect: a green message, and the grievance under **Your Grievances** with status `NOTIFIED`. In the backend terminal expect `Email sending failed (non-blocking)` if you left the email settings empty. That is fine.
 
 ### E. Admin
 
-1. Log out. Register a new account with the email `admin@cmp.com` and any password.
-2. Expect: the top bar shows `Admin` and an **Admin Grievances** link.
-3. Open it. Expect: the table lists the grievance from step D with the user `Test`.
-4. Click **Reply**, type `We fixed it`, click **Save Reply**. Expect: green message and the reply in the table.
-5. Click **Update Status**, choose `Resolved`, click **Save Status**. Expect: status shows `RESOLVED` and the reply is still there.
-6. Log in as `test@example.com`, open **Consent**. Expect: the grievance shows `RESOLVED` (green) with **Reply from Website**.
-7. As `test@example.com`, open http://localhost:5173/admin/grievances by typing it. Expect: an empty table (the server says 403).
+1. Register a second user, for example `boss@example.com`.
+2. In `backend/` run `node scripts/makeAdmin.js boss@example.com`. Expect `boss@example.com is now an admin`.
+3. Log in as that user on the dashboard. Expect `Admin` in the top bar and an **Admin Grievances** link.
+4. Open it. Expect: the grievance from step D.
+5. Click **Reply**, type `We fixed it`, **Save Reply**. Click **Update Status**, choose `Resolved`, **Save Status**. Expect: the reply and the status both stay.
+6. Log in as `test@example.com`, open **Consent**. Expect `RESOLVED` with **Reply from Website**.
+7. As `test@example.com`, type http://localhost:5173/admin/grievances. Expect an empty table.
+8. Register `admin@cmp.com`. Expect: a normal `User` (the old automatic admin shortcut is gone).
 
-## Part 3: Test the backend directly (no screens)
+## Part 5: Test the backend directly (no screens)
 
 Use this to check the API alone. You need a terminal.
 
@@ -91,9 +125,15 @@ TOKEN="paste-token-here"
 
 curl -X POST http://localhost:5000/api/cookies/sync \
   -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
-  -d '{"cookies":[{"domain":".test.com","name":"abc","value":"123","expirationDate":"Session","secure":true,"httpOnly":false,"sameSite":"lax"}]}'
+  -d '{"cookies":[{"domain":".test.com","name":"abc","value":"SECRET","userId":"x","purpose":"analytics","expirationDate":"Session","secure":true,"httpOnly":false,"sameSite":"lax"}]}'
 
 curl http://localhost:5000/api/cookies -H "Authorization: Bearer $TOKEN"
+
+curl -X POST http://localhost:5000/api/reports \
+  -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
+  -d '{"domain":"test.com","url":"https://test.com/a?b=1","score":40,"grade":"D"}'
+
+curl http://localhost:5000/api/reports -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Windows PowerShell
@@ -107,16 +147,22 @@ $r = Invoke-RestMethod -Method Post -Uri http://localhost:5000/api/auth/register
 $token = $r.token
 ```
 
-Sync and read:
+Sync, save a report and read:
 
 ```powershell
 $h = @{ Authorization = "Bearer $token" }
 
 Invoke-RestMethod -Method Post -Uri http://localhost:5000/api/cookies/sync -Headers $h `
   -ContentType "application/json" `
-  -Body '{"cookies":[{"domain":".test.com","name":"abc","value":"123","expirationDate":"Session","secure":true,"httpOnly":false,"sameSite":"lax"}]}'
+  -Body '{"cookies":[{"domain":".test.com","name":"abc","value":"SECRET","purpose":"analytics","expirationDate":"Session","secure":true,"httpOnly":false,"sameSite":"lax"}]}'
 
 Invoke-RestMethod -Uri http://localhost:5000/api/cookies -Headers $h
+
+Invoke-RestMethod -Method Post -Uri http://localhost:5000/api/reports -Headers $h `
+  -ContentType "application/json" `
+  -Body '{"domain":"test.com","url":"https://test.com/a?b=1","score":40,"grade":"D"}'
+
+Invoke-RestMethod -Uri http://localhost:5000/api/reports -Headers $h
 ```
 
 Tip: in PowerShell, plain `curl` is a different command. Use `Invoke-RestMethod` as above, or type `curl.exe`.
@@ -127,18 +173,24 @@ Tip: in PowerShell, plain `curl` is a different command. Use `Invoke-RestMethod`
 |---|---|
 | Register | `success: true` and a `token`. |
 | Register again with the same email | `User already exists`. |
-| Sync | `1 cookies synced`. |
-| Get cookies | The one cookie you sent. |
-| Get cookies without the token | `No token`. |
-| Get cookies with a made-up token | `Invalid token`. |
-| Admin list as a normal user (`GET /api/consent/admin/grievances`) | `Access denied. Admin only.` |
+| Register with a 3-letter password | `Password must be at least 8 characters`. |
+| Sync | `1 cookies synced (names only, no values)`. |
+| Get cookies | The one cookie, with `purpose`, and **no `value`** even though you sent one. |
+| Save report | `201` with an `id`. |
+| Get reports | The report; `url` is only `https://test.com`. |
+| Report with `"domain":"bad domain"` | `A valid domain is required`. |
+| Any call without the token | `No token`. |
+| Any call with a made-up token | `Invalid token`. |
+| `GET /api/consent/admin/grievances` as a normal user | `Access denied. Admin only.` |
+| `PUT /api/consent/grievance/<id>` as a normal user | `Access denied. Admin only.` |
+| `GET /api/reports/contact/localhost` | `Invalid domain`. |
 
 All URLs are listed in [api.md](backend/api.md).
 
-## Part 4: Check the database
+## Part 6: Check the database
 
-Open Atlas **Browse Collections** or MongoDB Compass. You should see `users`, `cookies` and `grievances` after the steps above. The user's `password` field is a long scrambled text starting with `$2`, never your real password.
+Open Atlas **Browse Collections** or MongoDB Compass. You should see `users`, `cookies`, `grievances` and `sitereports` after the steps above. The user's `password` field is a long scrambled text starting with `$2`, never your real password. The `cookies` rows have no `value`.
 
 ## Reset between tests
 
-Delete the `cmap` database in Atlas or Compass. Then clear the browser data of the dashboard (or click Logout) and click Logout in the extension.
+Empty the collections (see [database](backend/database.md#starting-fresh)) or delete the `cmap` database in Atlas or Compass. Then click Logout on the dashboard and in the extension, and register again. Remember to make your admin again with `makeAdmin.js`.

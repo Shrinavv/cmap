@@ -1,20 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth.js');
+const admin = require('../middleware/admin.js');   // NEW
 
-const consentController = require('../controllers/consentController.js');
-
-console.log('--- DEBUG IMPORT CHECK ---');
-console.log('auth:', typeof auth);
-console.log('recordConsent:', typeof consentController.recordConsent);
-console.log('withdrawConsent:', typeof consentController.withdrawConsent);
-console.log('fileGrievance:', typeof consentController.fileGrievance);
-console.log('getConsents:', typeof consentController.getConsents);
-console.log('getGrievances:', typeof consentController.getGrievances);
-console.log('updateGrievanceStatus:', typeof consentController.updateGrievanceStatus);
-console.log('getAllGrievances:', typeof consentController.getAllGrievances);
-console.log('--------------------------');
-
+// REMOVED: the "--- DEBUG IMPORT CHECK ---" console.log block.
 const {
   recordConsent,
   withdrawConsent,
@@ -33,7 +22,8 @@ router.get('/', auth, getConsents);
 // Grievance routes
 router.post('/grievance', auth, fileGrievance);
 router.get('/grievances', auth, getGrievances);
-router.get('/admin/grievances', auth, getAllGrievances);
-router.put('/grievance/:id', auth, updateGrievanceStatus);
+router.get('/admin/grievances', auth, admin, getAllGrievances);
+// CHANGED: admin-only. Before, any logged-in user could change any grievance.
+router.put('/grievance/:id', auth, admin, updateGrievanceStatus);
 
 module.exports = router;

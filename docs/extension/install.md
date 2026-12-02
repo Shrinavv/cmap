@@ -2,20 +2,23 @@
 
 You do not need `npm` for the extension. You load the folder directly into the browser. This is called "unpacked" or "developer mode".
 
-Make sure the backend is running first ([backend setup](../backend/setup.md)).
+You need **Chrome, Edge or Brave version 111 or newer**. Older versions cannot run the page scripts the extension needs. Check under `chrome://settings/help`.
+
+The privacy report works without the backend. The backend is only needed for Save to dashboard, Sync, and Find grievance contact ([backend setup](../backend/setup.md)).
 
 ## Chrome
 
 1. Type `chrome://extensions` in the address bar and press Enter.
-2. Turn on **Developer mode** (switch at the top right).
-3. Click **Load unpacked**.
-4. Choose the `cmap/extension` folder (the one that contains `manifest.json`).
-5. The extension **Cookie CMP Dashboard v2** appears in the list.
-6. Click the puzzle-piece icon in the toolbar and pin it, then click it to open.
+2. If an older CMAP ("Cookie CMP Dashboard v2") is there, click **Remove** on it first.
+3. Turn on **Developer mode** (switch at the top right).
+4. Click **Load unpacked**.
+5. Choose the `cmap/extension` folder (the one that contains `manifest.json`).
+6. **CMAP - Privacy Report (DPDP)** appears in the list. There should be no red **Errors** button.
+7. Click the puzzle-piece icon in the toolbar and pin it.
 
 ## Edge
 
-Same steps, but open `edge://extensions` and turn on **Developer mode** in the left side.
+Same steps, but open `edge://extensions` and turn on **Developer mode** on the left side.
 
 ## Brave
 
@@ -25,29 +28,26 @@ Same steps, but open `brave://extensions`.
 
 Same idea: open the extensions page, turn on developer mode, load unpacked. Not tested.
 
-## Firefox
+## Firefox and Safari
 
-Not tested. The popup code has a fallback for Firefox, but the project was built and checked for Chromium browsers. If you want to try: open `about:debugging`, click **This Firefox**, then **Load Temporary Add-on**, and pick `extension/manifest.json`.
-
-## Safari
-
-Not supported.
+Not supported. The extension uses a Chrome-style service worker and page scripts that Firefox handles differently, and Safari needs a different packaging process.
 
 ## After you change the code
 
-Go back to the extensions page and click the reload (circular arrow) button on the extension card. Then reopen the popup.
+Go back to the extensions page and click the reload (circular arrow) button on the extension card. Then **reload the website tab** you want to test, and reopen the popup. A tab that was already open before the reload has no watching scripts until you reload it.
 
-## Changing the backend address
+## Changing the backend and dashboard addresses
 
-If your backend is not at `http://localhost:5000`, open `extension/auth.js` and change line 2:
+No code edit is needed any more.
 
-```js
-const BACKEND_URL = 'http://localhost:5000/api';
-```
+1. Open the popup and click the **Account** tab.
+2. Open **Server addresses**.
+3. Type the backend address (keep `/api` at the end, for example `http://localhost:5000/api`) and the dashboard address (for example `http://localhost:5173`).
+4. Click **Save addresses**.
 
-Keep `/api` at the end. Reload the extension afterwards.
+The defaults are `http://localhost:5000/api` and `http://localhost:5173`. The dashboard has its own copy of the backend address in `dashboard/src/api/client.js` (see [dashboard setup](../dashboard/setup.md#changing-the-backend-address)).
 
-If you point it to a non-`http://localhost` address, you may also want to check that the server allows it. The backend currently accepts any origin.
+If you want the backend to accept **only** your extension, copy the extension's ID from `chrome://extensions` into `EXTENSION_ID` in `backend/.env` and restart the backend.
 
 ## Removing it
 

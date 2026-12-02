@@ -2,14 +2,14 @@
 
 The dashboard is a website you open in your browser. It lives in the `dashboard/` folder. It is built with React and Vite.
 
-It does not read your browser's cookies by itself. It only shows what the **extension synced** to the backend. If you never synced, the cookie page is empty.
+It does not read your browser's cookies or watch websites by itself. It only shows what the **extension saved or synced** to the backend. If you never saved a report or synced, those pages are empty.
 
 ## What you can do
 
 1. Register and log in.
-2. See your synced cookies in a table.
-3. Hover over a cookie name to see a guess of what it is for.
-4. File a grievance (complaint) against a website.
+2. See the **website privacy reports** you saved from the extension: grade, data taken, DPDP checks, third parties.
+3. See your synced cookie list (names, purpose, company, expiry).
+4. File a grievance (complaint) against a website. The domain can be filled in for you by the extension.
 5. See your past grievances, their status, and any reply.
 6. If you are an admin: see everyone's grievances, write replies and change their status.
 
@@ -28,12 +28,13 @@ dashboard/
     ├── components/
     │   ├── Navbar.jsx         top bar
     │   ├── ProtectedRoute.jsx sends you to /login if you have no token
-    │   ├── CookieTable.jsx    the cookie table
+    │   ├── CookieTable.jsx    the synced cookie table
     │   └── ConsentCard.jsx    one consent box
     └── pages/
         ├── Login.jsx
         ├── Register.jsx
         ├── Dashboard.jsx      synced cookies
+        ├── Reports.jsx        saved website privacy reports
         ├── Consent.jsx        consents + grievance form + my grievances
         └── AdminGrievances.jsx  admin table
 ```

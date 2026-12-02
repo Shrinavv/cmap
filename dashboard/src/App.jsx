@@ -4,7 +4,8 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Consent from './pages/Consent.jsx';
-import AdminGrievances from './pages/AdminGrievances.jsx';   // ← NEW IMPORT
+import Reports from './pages/Reports.jsx';                      // NEW
+import AdminGrievances from './pages/AdminGrievances.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 
 function Layout() {
@@ -20,16 +21,15 @@ function Layout() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />   {/* NEW */}
         <Route path="/consent" element={<ProtectedRoute><Consent /></ProtectedRoute>} />
-        
-        {/* NEW ADMIN ROUTE */}
-        <Route 
-          path="/admin/grievances" 
+        <Route
+          path="/admin/grievances"
           element={
             <ProtectedRoute>
               <AdminGrievances />
             </ProtectedRoute>
-          } 
+          }
         />
       </Routes>
     </>

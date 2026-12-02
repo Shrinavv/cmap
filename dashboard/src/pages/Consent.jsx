@@ -5,7 +5,8 @@ import ConsentCard from '../components/ConsentCard';
 const Consent = () => {
   const [consents, setConsents] = useState([]);
   const [grievances, setGrievances] = useState([]);
-  const [domain, setDomain] = useState('');
+  // CHANGED: the extension opens /consent?domain=example.com, so prefill the field from the URL
+  const [domain, setDomain] = useState(new URLSearchParams(window.location.search).get('domain') || '');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [message, setMessage] = useState('');

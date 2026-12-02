@@ -1,50 +1,52 @@
 # CMAP
 
-CMAP is a cookie manager. It has three parts that work together:
+CMAP helps a person see **what data a website takes when they open it**, who else receives it, and how that compares with India's DPDP Act 2023. It has four parts that work together:
 
 | Part | What it is | Where |
 |---|---|---|
-| **Extension** | A browser add-on. It shows every cookie in your browser, lets you delete them, and sends a copy to the server. | `extension/` |
-| **Backend** | A server (Node.js + Express + MongoDB). It stores users, cookies, consents and complaints. | `backend/` |
-| **Dashboard** | A website (React). You log in and see the cookies you synced. You can also file a complaint against a website. | `dashboard/` |
+| **Extension** | A browser add-on (Manifest V3). On any website it shows a **privacy report**: data taken, third parties, cookies, and DPDP checks with a grade. It also has a cookie manager. | `extension/` |
+| **Backend** | A server (Node.js + Express + MongoDB). It stores users, saved reports, synced cookie names, consents and complaints. It also finds a website's grievance / DPO email. | `backend/` |
+| **Dashboard** | A website (React). You log in, see your saved website reports and synced cookies, and file a complaint against a website. | `dashboard/` |
+| **Docs** | Everything explained step by step. | `docs/` |
 
-It also lets you file a **grievance** (a complaint) against a website. This is based on India's data protection law, the DPDP Act 2023. The backend tries to find the website's Data Protection Officer email and sends them your complaint.
+It also lets you file a **grievance** (a complaint) against a website. The backend tries to find the website's Data Protection Officer email and sends them your complaint.
+
+> The report shows what a **browser can observe**. It is a readiness indicator, not legal advice. See [docs/known-limits.md](docs/known-limits.md).
 
 ---
 
 ## How the parts connect
 
 ```
- Browser                       Your computer
-+-----------+   Sync button   +-----------+      +-----------+
-| Extension | --------------> |  Backend  | <--> |  MongoDB  |
-+-----------+                 |  :5000    |      +-----------+
-                              +-----------+
-                                   ^
-                                   | reads data
-                              +-----------+
-                              | Dashboard |
-                              |  :5173    |
-                              +-----------+
+ Browser                                   Your computer
++-----------------------+   Save report   +-----------+      +-----------+
+| Extension             | --------------> |  Backend  | <--> |  MongoDB  |
+|  - watches the page   |   Sync cookies  |  :5000    |      +-----------+
+|  - builds the report  |   Find contact  +-----------+
++-----------------------+                       ^
+  works alone, no login                         | reads data
+  needed for the report                   +-----------+
+                                          | Dashboard |
+                                          |  :5173    |
+                                          +-----------+
 ```
 
-1. You log in on the extension and press **Sync to Dashboard**.
-2. The extension sends your cookies to the backend. The backend saves them in MongoDB.
-3. You open the dashboard in a browser tab, log in with the same account, and see them.
+1. Open any website. The extension quietly watches requests, cookies, forms and the cookie banner.
+2. Click the extension icon. You get the privacy report. **No account is needed for this.**
+3. Log in (in the extension's Account tab) to **Save to dashboard**, **Sync cookie names**, or **Find grievance contact**.
+4. Open the dashboard to see saved reports and to file a complaint.
 
 ---
 
 ## What you need first
 
 - **Node.js 20.19 or newer** (this also installs `npm`). Download from https://nodejs.org. Check with `node -v`.
+- **MongoDB**, one of: a free MongoDB Atlas cloud database, or MongoDB installed on your own computer.
+- **Google Chrome 111 or newer**, or Edge or Brave of the same age. The extension uses features older versions do not have.
 - **Git** (only if you want to clone). Check with `git --version`.
-- **MongoDB**, one of:
-  - a free MongoDB Atlas cloud database, or
-  - MongoDB installed on your own computer.
-- **A Chromium browser** for the extension: Chrome, Edge, Brave or similar.
-- (Optional) A Gmail account with an App Password, only if you want to test the complaint email.
+- (Optional) A Gmail account with an App Password, only if you want the complaint email to be really sent.
 
-Works on Windows, macOS and Linux. The commands below are the same on all three unless a note says otherwise.
+Works on Windows, macOS and Linux. The commands are the same on all three unless a note says otherwise.
 
 ---
 
@@ -64,12 +66,12 @@ cd backend
 npm install
 ```
 
-Make your settings file. The sample file is called `.sample.env` and must be copied to `.env`:
+Make your settings file. The sample file is `.sample.env` and must be copied to `.env`:
 
 - Windows (Command Prompt): `copy .sample.env .env`
 - Windows (PowerShell), macOS, Linux: `cp .sample.env .env`
 
-Open `.env` in any text editor and fill it in. Minimum that works:
+Open `.env` and fill it in. Minimum that works:
 
 ```
 PORT=5000
@@ -78,9 +80,11 @@ JWT_SECRET=any-long-random-sentence
 EMAIL_USER=
 EMAIL_PASS=
 DPDP_DEBUG=1
+CORS_ORIGINS=http://localhost:5173
+EXTENSION_ID=
 ```
 
-(That `MONGO_URI` is for MongoDB installed on your own computer. For Atlas, see [docs/backend/setup.md](docs/backend/setup.md).)
+(That `MONGO_URI` is for MongoDB on your own computer. For Atlas see [docs/backend/setup.md](docs/backend/setup.md).)
 
 Start it:
 
@@ -88,7 +92,7 @@ Start it:
 npm run dev
 ```
 
-You should see `Backend running on http://localhost:5000` and `MongoDB Atlas connected`. Leave this window open.
+You should see `Backend running on http://localhost:5000`. Leave this window open.
 
 ### 3. Set up the dashboard
 
@@ -100,31 +104,44 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 in your browser.
+Open http://localhost:5173.
 
 ### 4. Install the extension
 
 1. Open `chrome://extensions` (Edge: `edge://extensions`, Brave: `brave://extensions`).
 2. Turn on **Developer mode**.
-3. Click **Load unpacked**.
-4. Pick the `extension` folder.
-5. Click the extension icon in the toolbar.
+3. Click **Load unpacked** and pick the `extension` folder.
+4. Pin it with the puzzle-piece icon in the toolbar.
+
+If you had an older CMAP version loaded, **Remove** it first.
 
 ### 5. Try it
 
-1. On the dashboard, click **Register** and make an account.
-2. In the extension popup, log in with the same email and password.
-3. Click **Sync to Dashboard**.
-4. Go back to the dashboard and refresh. Your cookies are there.
+1. Open a busy website (a news or shopping site) and **reload it once**, so the extension sees the page from the start.
+2. Wait about 5 seconds, **do not click the cookie banner yet**, and click the extension icon.
+3. You should see a grade, the data the page takes, the third parties, and the DPDP checks.
+4. On the dashboard click **Register** (password of 8 or more characters), then log in the same way in the extension's **Account** tab.
+5. In the report click **Save to dashboard**. Open **Reports** on the dashboard to see it.
 
 A full step-by-step test is in [docs/testing.md](docs/testing.md).
+
+### 6. Make an admin (optional)
+
+Register normally first, then in `backend/`:
+
+```
+node scripts/makeAdmin.js you@example.com
+```
+
+Log out and in again. An **Admin Grievances** link appears.
 
 ---
 
 ## Warning before you click things
 
-- In the extension, **Delete All Filtered deletes every cookie you can see in the list**. If the search box is empty, that is *all cookies in your browser* and you will be logged out of every website. Type a search word first.
+- In the extension's Cookies tab, **Delete all filtered** only works after you type a search word, and it asks you to confirm. Even so, deleting cookies logs you out of those websites.
 - If you file a grievance against a real website, **an email may really be sent** to that website. To test safely, leave `EMAIL_USER` and `EMAIL_PASS` empty in `.env`. The complaint is still saved, just no email goes out.
+- Cookie **values** are never uploaded. Only names, domains, flags and the purpose label are.
 
 ---
 
@@ -135,6 +152,12 @@ Everything is in the [docs](docs/README.md) folder.
 | Topic | Page |
 |---|---|
 | Docs home | [docs/README.md](docs/README.md) |
+| **Extension** | |
+| What it does and how it is laid out | [docs/extension/overview.md](docs/extension/overview.md) |
+| How it sees what a website does | [docs/extension/how-it-works.md](docs/extension/how-it-works.md) |
+| Every DPDP check, score and grade | [docs/extension/dpdp-checks.md](docs/extension/dpdp-checks.md) |
+| Install in your browser | [docs/extension/install.md](docs/extension/install.md) |
+| Every tab and button | [docs/extension/usage.md](docs/extension/usage.md) |
 | **Backend** | |
 | What it does and how it is laid out | [docs/backend/overview.md](docs/backend/overview.md) |
 | Install, `.env`, MongoDB, run | [docs/backend/setup.md](docs/backend/setup.md) |
@@ -145,10 +168,6 @@ Everything is in the [docs](docs/README.md) folder.
 | What it does and how it is laid out | [docs/dashboard/overview.md](docs/dashboard/overview.md) |
 | Install and run | [docs/dashboard/setup.md](docs/dashboard/setup.md) |
 | Every page and button | [docs/dashboard/pages.md](docs/dashboard/pages.md) |
-| **Extension** | |
-| What it does and how it is laid out | [docs/extension/overview.md](docs/extension/overview.md) |
-| Install in your browser | [docs/extension/install.md](docs/extension/install.md) |
-| Every button | [docs/extension/usage.md](docs/extension/usage.md) |
 | **Everything else** | |
 | Test the whole project yourself | [docs/testing.md](docs/testing.md) |
 | Problems and fixes | [docs/troubleshooting.md](docs/troubleshooting.md) |
@@ -160,30 +179,36 @@ Everything is in the [docs](docs/README.md) folder.
 
 ```
 cmap/
-├── README.md
-├── docs/                 all documentation
+├── Readme.md
+├── docs/                      all documentation
 ├── backend/
-│   ├── server.js         starts the server
-│   ├── .sample.env       copy this to .env
-│   ├── config/db.js      connects to MongoDB
-│   ├── middleware/auth.js  checks the login token
-│   ├── models/           database shapes (User, Cookie, Consent, Grievance)
-│   ├── routes/           URL lists (auth, cookies, consent)
-│   └── controllers/      the code behind each URL
+│   ├── server.js              starts the server
+│   ├── .sample.env            copy this to .env
+│   ├── config/db.js           connects to MongoDB
+│   ├── middleware/
+│   │   ├── auth.js            checks the login token
+│   │   └── admin.js           only lets admins through
+│   ├── models/                User, Cookie, Consent, Grievance, SiteReport
+│   ├── routes/                auth, cookies, consent, reports
+│   ├── controllers/           code behind each URL (+ the DPO email finder)
+│   └── scripts/makeAdmin.js   turns a user into an admin
 ├── dashboard/
 │   ├── index.html
 │   └── src/
-│       ├── App.jsx       page list
-│       ├── api/client.js talks to the backend
-│       ├── store/        saves login in the browser
-│       ├── components/   Navbar, CookieTable, ConsentCard, ProtectedRoute
-│       └── pages/        Login, Register, Dashboard, Consent, AdminGrievances
+│       ├── App.jsx            page list
+│       ├── api/client.js      talks to the backend
+│       ├── store/             saves login in the browser
+│       ├── components/        Navbar, CookieTable, ConsentCard, ProtectedRoute
+│       └── pages/             Login, Register, Dashboard, Reports, Consent, AdminGrievances
 └── extension/
-    ├── manifest.json     tells the browser what the add-on is
-    ├── popup.html        the popup window
-    ├── popup.js          popup logic
-    ├── auth.js           login and sync calls to the backend
-    ├── background.js     not used right now
+    ├── manifest.json          tells the browser what the add-on is
+    ├── background.js          service worker: watches requests and cookies per tab
+    ├── hook.js                runs inside the page: sees location, camera, canvas, JS cookies
+    ├── content.js             reads forms, cookie banner, privacy links
+    ├── rules.js               tracker list, cookie database, form-field detectors
+    ├── analyzer.js            turns what was seen into the report and DPDP checks
+    ├── popup.html / popup.js  the popup (Report, Cookies, Account tabs)
+    ├── auth.js                login and backend calls
     └── styles.css
 ```
 
@@ -193,7 +218,7 @@ cmap/
 
 - Backend: Node.js, Express 5, Mongoose (MongoDB), JSON Web Tokens, bcryptjs, Nodemailer, Cheerio, pdf-parse
 - Dashboard: React 19, Vite, React Router, Zustand, Axios
-- Extension: plain JavaScript, Manifest V3
+- Extension: plain JavaScript, Manifest V3 (service worker, `webRequest` in observe-only mode, content scripts)
 
 ## Author
 

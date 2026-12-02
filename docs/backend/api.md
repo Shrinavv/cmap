@@ -2,7 +2,7 @@
 
 Base address when running locally: `http://localhost:5000/api`
 
-All requests and answers use JSON. Send the header `Content-Type: application/json` when you send a body.
+All requests and answers use JSON. Send the header `Content-Type: application/json` when you send a body. Bodies can be up to 2 MB.
 
 **Login needed** means you must also send:
 
@@ -18,22 +18,27 @@ You get the token from register or login.
 |---|---|---|---|---|
 | POST | `/auth/register` | No | anyone | Make an account |
 | POST | `/auth/login` | No | anyone | Log in |
-| POST | `/cookies/sync` | Yes | user | Replace my saved cookies with this list |
-| GET | `/cookies` | Yes | user | Get my saved cookies |
+| POST | `/cookies/sync` | Yes | user | Replace my saved cookie list with this list |
+| GET | `/cookies` | Yes | user | Get my saved cookie list |
+| POST | `/reports` | Yes | user | Save a website privacy report |
+| GET | `/reports` | Yes | user | Get my saved reports (latest 100) |
+| GET | `/reports/domain/:domain` | Yes | user | What saved reports say about one website |
+| GET | `/reports/contact/:domain` | Yes | user | Search a website for a DPO / grievance email |
 | POST | `/consent/record` | Yes | user | Save a consent choice |
-| POST | `/consent/withdraw` | Yes | user | Mark a consent as withdrawn |
+| POST | `/consent/withdraw` | Yes | user | Mark one of my consents as withdrawn |
 | GET | `/consent` | Yes | user | Get my consents |
 | POST | `/consent/grievance` | Yes | user | File a complaint |
 | GET | `/consent/grievances` | Yes | user | Get my complaints |
 | GET | `/consent/admin/grievances` | Yes | admin only | Get everyone's complaints |
-| PUT | `/consent/grievance/:id` | Yes | see note | Change a complaint's status or reply |
+| PUT | `/consent/grievance/:id` | Yes | admin only | Change a complaint's status or reply |
 
 ## Errors you may see everywhere
 
 | Code | Body | Meaning |
 |---|---|---|
 | 401 | `{"message":"No token"}` | You did not send the Authorization header. |
-| 401 | `{"message":"Invalid token"}` | Token is wrong or older than 7 days. Log in again. |
+| 401 | `{"message":"Invalid token"}` | Token is wrong, older than 7 days, or the user no longer exists. Log in again. |
+| 403 | `{"message":"Access denied. Admin only."}` | The URL is for admins only. |
 | 500 | `{"message":"..."}` | Something broke on the server. The message says what. |
 
 ---
@@ -48,7 +53,7 @@ Body:
 { "name": "Asha", "email": "asha@example.com", "password": "secret123" }
 ```
 
-`name` is optional. `email` and `password` are required.
+`name` is optional. `email` and `password` are required. The password must be **at least 8 characters**. The email is stored in lower case.
 
 Good answer (201):
 
@@ -63,9 +68,10 @@ Good answer (201):
 Bad answers (400):
 
 - `{"message":"Email and password required"}`
+- `{"message":"Password must be at least 8 characters"}`
 - `{"message":"User already exists"}`
 
-Special case: if the email is exactly `admin@cmp.com` (any capital letters), the new user gets role `admin`. Everyone else gets role `user`.
+Everyone who registers gets the role `user`. To make an admin, use `node scripts/makeAdmin.js email` (see [setup](setup.md#7-make-an-admin-optional)).
 
 ### POST `/auth/login`
 
@@ -75,13 +81,15 @@ Body:
 { "email": "asha@example.com", "password": "secret123" }
 ```
 
-Good answer (200): same shape as register.
+The email is compared in lower case. Good answer (200): same shape as register.
 
 Bad answer (400): `{"message":"Invalid credentials"}` (same message for wrong email and wrong password).
 
 ---
 
 ## Cookies
+
+The server stores cookie **names and labels only**. Values are never accepted or stored.
 
 ### POST `/cookies/sync`
 
@@ -95,8 +103,9 @@ Body:
     {
       "domain": ".google.com",
       "name": "NID",
-      "value": "511=abc...",
-      "expirationDate": "12/5/2026, 10:00:00 AM",
+      "purpose": "advertising",
+      "company": "Google",
+      "expirationDate": "2026-12-05T10:00:00.000Z",
       "secure": true,
       "httpOnly": true,
       "sameSite": "no_restriction"
@@ -105,9 +114,13 @@ Body:
 }
 ```
 
-Answer (200): `{"success":true,"message":"1 cookies synced"}`
+- Only the fields shown above are kept. Any other field (including `value` and `userId`) is ignored.
+- At most 5000 cookies are kept. Text fields are cut to a safe length.
+- `purpose` is one of: `essential`, `security`, `payment`, `preferences`, `consent_record`, `support_chat`, `error_monitoring`, `tag_manager`, `fonts_cdn`, `analytics`, `social`, `advertising`, `session_recording`, `unknown`.
 
-If `cookies` is missing, you get a 500 error.
+Answer (200): `{"success":true,"message":"1 cookies synced (names only, no values)"}`
+
+If `cookies` is not a list: 400 `{"message":"cookies must be an array"}`.
 
 ### GET `/cookies`
 
@@ -122,8 +135,9 @@ Answer (200):
       "userId": "665f...",
       "domain": ".google.com",
       "name": "NID",
-      "value": "511=abc...",
-      "expirationDate": "12/5/2026, 10:00:00 AM",
+      "purpose": "advertising",
+      "company": "Google",
+      "expirationDate": "2026-12-05T10:00:00.000Z",
       "secure": true,
       "httpOnly": true,
       "sameSite": "no_restriction",
@@ -134,6 +148,86 @@ Answer (200):
 ```
 
 Only your own cookies come back. Newest first.
+
+---
+
+## Reports
+
+### POST `/reports`
+
+Saves a summary of one privacy report. The extension sends this when you press **Save to dashboard**.
+
+Body:
+
+```json
+{
+  "domain": "example.com",
+  "url": "https://www.example.com/some/page?x=1",
+  "score": 33,
+  "grade": "D",
+  "dataCategories": ["Email address", "Device & browser details"],
+  "thirdParties": [
+    { "host": "www.google-analytics.com", "company": "Google", "purpose": "analytics",
+      "requests": 5, "consentExpected": true, "beforeConsent": true }
+  ],
+  "checks": [
+    { "id": "consent", "status": "fail", "title": "Consent before tracking", "section": "DPDP Act s.6 (consent)" }
+  ],
+  "cookieStats": { "total": 12, "tracking": 4, "beforeConsent": 3 },
+  "consentAction": "",
+  "bannerSeen": true
+}
+```
+
+What the server does with it:
+
+- `domain` is required and must be a valid website name. Otherwise 400 `{"message":"A valid domain is required"}`.
+- Only the **origin** of `url` is kept (`https://www.example.com`), never the path or query.
+- `score` is limited to 0 to 100. `grade` must be A to E. A check `status` must be one of `pass, warn, fail, info, na, unknown` (anything else becomes `unknown`). `consentAction` must be `accept`, `reject` or empty.
+- Lists are capped (40 data labels, 100 third parties, 30 checks). Unknown fields are dropped.
+
+Answer (201): `{"success":true,"id":"6663..."}`
+
+### GET `/reports`
+
+Your saved reports, newest first, latest 100. Answer: `{"success":true,"reports":[ ... ]}`
+
+### GET `/reports/domain/:domain`
+
+What the saved reports (from all users) say about one website. No personal details are returned.
+
+Answer (200):
+
+```json
+{
+  "success": true,
+  "domain": "example.com",
+  "reports": 4,
+  "avgScore": 41,
+  "topTrackers": [ { "name": "Google", "seenInReports": 4 }, { "name": "Meta", "seenInReports": 3 } ]
+}
+```
+
+`avgScore` is `null` and `reports` is `0` if nobody has saved one. Invalid domain: 400 `{"message":"Invalid domain"}`.
+
+### GET `/reports/contact/:domain`
+
+Runs the DPO / grievance email crawler (see [grievance-email.md](grievance-email.md)) and returns the candidates. It can take **up to 40 seconds**.
+
+Answer (200):
+
+```json
+{
+  "success": true,
+  "domain": "example.com",
+  "contacts": [ { "email": "dpo@example.com", "source": "scraped:/privacy", "confidence": "high" } ]
+}
+```
+
+`contacts` is an empty list if nothing was found (it does **not** return guessed addresses). Rules:
+
+- Invalid domain (for example `localhost`): 400.
+- One search per user every 10 seconds. A faster second call gets 429 `{"message":"Please wait a few seconds before searching again."}`.
 
 ---
 
@@ -161,11 +255,9 @@ Body:
 { "consentId": "6661..." }
 ```
 
-Sets `consentGiven` to `false` and records the time in `withdrawnAt`.
+Sets `consentGiven` to `false` and records the time in `withdrawnAt`. It only works on **your own** consents.
 
-Answer (200): `{"success":true,"message":"Consent withdrawn"}`
-
-Note: the code does not check that the consent belongs to you.
+Answer (200): `{"success":true,"message":"Consent withdrawn"}`. Someone else's or unknown id: 404 `{"message":"Consent not found"}`.
 
 ### GET `/consent`
 
@@ -212,13 +304,11 @@ Bad answers (400):
 
 Your own complaints, newest first. Answer: `{"success":true,"grievances":[ ... ]}`
 
-### GET `/consent/admin/grievances`
+### GET `/consent/admin/grievances` (admin only)
 
-All complaints from all users, newest first. Each one includes the user's `name` and `email`.
+All complaints from all users, newest first. Each one includes the user's `name` and `email`. A non-admin gets 403 `{"message":"Access denied. Admin only."}`.
 
-If your role is not `admin`: 403 `{"message":"Access denied. Admin only."}`
-
-### PUT `/consent/grievance/:id`
+### PUT `/consent/grievance/:id` (admin only)
 
 Put the grievance `_id` in place of `:id`.
 
@@ -229,11 +319,10 @@ Body (send one or both):
 ```
 
 - Fields you leave out stay as they were.
-- `repliedAt` is set to the current time on every update, even if you only change the status.
+- `repliedAt` is set to the current time **only when a reply is saved**, not when you only change the status.
 - Answer (200): `{"success":true,"message":"Grievance updated successfully","grievance":{ ... }}`
 - Unknown id: 404 `{"message":"Grievance not found"}`
-
-**Note:** the code only checks that you are logged in. It does **not** check that you are an admin. See [Known limits](../known-limits.md).
+- A non-admin gets 403.
 
 ---
 
