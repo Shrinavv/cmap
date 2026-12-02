@@ -38,6 +38,15 @@ It also lets you file a **grievance** (a complaint) against a website. The backe
 
 ---
 
+## Try it online
+
+You do not need to install anything to look at the dashboard:
+
+- Dashboard: https://my-app-dashboard-nc8j.onrender.com
+- Extension: download `cmap-extension.zip` from the [Releases page](../../releases), unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the folder.
+
+The free server goes to sleep when nobody uses it, so the first login can take about a minute. Chrome, Edge and Brave on a computer only. See [PRIVACY.md](PRIVACY.md) for what is stored.
+
 ## What you need first
 
 - **Node.js 20.19 or newer** (this also installs `npm`). Download from https://nodejs.org. Check with `node -v`.
@@ -169,6 +178,7 @@ Everything is in the [docs](docs/README.md) folder.
 | Install and run | [docs/dashboard/setup.md](docs/dashboard/setup.md) |
 | Every page and button | [docs/dashboard/pages.md](docs/dashboard/pages.md) |
 | **Everything else** | |
+| Put it online for free | [docs/deploy.md](docs/deploy.md) |
 | Test the whole project yourself | [docs/testing.md](docs/testing.md) |
 | Problems and fixes | [docs/troubleshooting.md](docs/troubleshooting.md) |
 | Things that do not work yet or are unsafe | [docs/known-limits.md](docs/known-limits.md) |

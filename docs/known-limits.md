@@ -49,8 +49,7 @@ After a save, a sync or an admin reply, reload the page to see changes.
 
 ### The backend address is written in two places
 
-- `dashboard/src/api/client.js` (`baseURL`) needs a code edit.
-- The extension keeps its own address, which you change in the popup (Account tab, Server addresses). Both default to `http://localhost:5000/api`.
+- `dashboard/.env` or the host's settings (`VITE_API_URL`). The code default is `http://localhost:5000/api`.
 
 ### Expired login in the dashboard is not handled
 
@@ -62,7 +61,7 @@ Delete only removes the cookie from the browser. The synced list on the server s
 
 ### No automatic tests, no linter, no LICENSE file
 
-`package.json` says ISC, but there is no `LICENSE` file in the repo.
+No automatic tests and no linter.
 
 ## Safety gaps to know about
 

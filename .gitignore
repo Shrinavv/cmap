@@ -5,3 +5,8 @@ backend/controllers/mailSend.py
 backend/controllers/newconsentController.js
 backend/controllers/newoldcontroller.js
 backend/utils/find_dpdp_contact.py
+dashboard/dist/
+.env.local
+.DS_Store
+*.log
+*.zip

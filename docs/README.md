@@ -28,6 +28,7 @@ These docs are split in three parts, one for each piece of CMAP, plus pages that
 
 ## Everything together
 
+- [Deploy](deploy.md) - put CMAP online for free
 - [Testing](testing.md) - try the whole project from zero
 - [Troubleshooting](troubleshooting.md) - common errors and fixes
 - [Known limits](known-limits.md) - what is missing or unsafe right now
