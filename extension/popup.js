@@ -39,8 +39,7 @@
   }
 
   // ---------------------------------------------------------------- report
-  const ICON = { pass: '✅', warn: '⚠️', fail: '❌', info: 'ℹ️', na: '➖', unknown: '❔' };
-
+  const LABEL = { pass: 'Pass', warn: 'Review', fail: 'Fail', info: 'Info', na: 'N/A', unknown: 'Unknown' };
   async function loadReport() {
     const root = $('reportRoot');
     root.className = 'muted';
@@ -105,7 +104,7 @@
     root.append(h('h2', { text: 'DPDP Act checks' }));
     r.checks.forEach((c) => {
       const row = h('div', { class: 'check st-' + c.status },
-        h('div', { class: 'ico', text: ICON[c.status] || '' }),
+        h('div', { class: 'ico' }, h('span', { class: 'badge b-' + c.status, text: LABEL[c.status] || '' })),
         h('div', { class: 'ctext' },
           h('div', { class: 'ctitle' }, c.title, h('span', { class: 'sec', text: c.section })),
           h('div', { class: 'cplain', text: c.plain })));

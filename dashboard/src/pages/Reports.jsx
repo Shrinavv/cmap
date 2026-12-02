@@ -4,8 +4,25 @@ import api from '../api/client';
 // NEW PAGE: lists the privacy reports saved from the extension ("Save to dashboard").
 
 const gradeColor = { A: '#15803d', B: '#65a30d', C: '#ca8a04', D: '#ea580c', E: '#b91c1c' };
-const statusIcon = { pass: '✅', warn: '⚠️', fail: '❌', info: 'ℹ️', na: '➖', unknown: '❔' };
+const statusStyle = {
+  pass:    { bg: '#dcfce7', fg: '#166534', label: 'Pass' },
+  warn:    { bg: '#fef3c7', fg: '#92400e', label: 'Review' },
+  fail:    { bg: '#fee2e2', fg: '#991b1b', label: 'Fail' },
+  info:    { bg: '#dbeafe', fg: '#1e40af', label: 'Info' },
+  na:      { bg: '#f3f4f6', fg: '#4b5563', label: 'N/A' },
+  unknown: { bg: '#f3f4f6', fg: '#4b5563', label: 'Unknown' }
+};
 
+const StatusBadge = ({ status }) => {
+  const s = statusStyle[status] || statusStyle.unknown;
+  return (
+    <span style={{
+      display: 'inline-block', minWidth: 56, textAlign: 'center', padding: '2px 8px', marginRight: 10,
+      borderRadius: 4, fontSize: 11, fontWeight: 600, letterSpacing: '0.04em',
+      textTransform: 'uppercase', background: s.bg, color: s.fg
+    }}>{s.label}</span>
+  );
+};
 const Reports = () => {
   const [reports, setReports] = useState([]);
   const [open, setOpen] = useState(null);
@@ -68,7 +85,7 @@ const Reports = () => {
                 <h4>DPDP checks</h4>
                 {(r.checks || []).map((c) => (
                   <div key={c.id} style={{ margin: '4px 0' }}>
-                    {statusIcon[c.status] || ''} <strong>{c.title}</strong>{' '}
+                    <StatusBadge status={c.status} /> <strong>{c.title}</strong>{' '}
                     <span style={{ color: '#6b7280', fontSize: 12 }}>{c.section}</span>
                   </div>
                 ))}
