@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  const DEFAULTS = { backendUrl: 'http://localhost:5000/api', dashboardUrl: 'http://localhost:5173' };
+  const DEFAULTS = { backendUrl: 'https://cmap-k40m.onrender.com/api', dashboardUrl: 'https://my-app-dashboard-nc8j.onrender.com' };
 
   // Backend / dashboard addresses can be changed in the popup (Account tab) - no code edit needed.
   async function config() {
