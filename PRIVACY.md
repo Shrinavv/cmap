@@ -14,8 +14,8 @@ Data only leaves your browser when you press a button that says so: **Save to da
 |---|---|
 | You register | Your name (optional), your email, and your password as a scrambled hash. The real password is never stored. |
 | You press Sync cookie names | For each cookie: website, cookie name, what it is for, which company, when it expires, and the Secure, HttpOnly and SameSite flags. |
-| You press Save to dashboard | The website and the page address (URL), the score and grade, the kinds of data the page collects, the third parties it contacted (name, company, purpose, number of requests, whether consent was expected), the result of each check, cookie counts, whether a cookie banner was seen and what button was used. |
-| You file a grievance | The website, your subject and your description. |
+| You press Save to dashboard | The website name and its **origin only** (for example `https://example.com`, never the full page address, so nothing after a `?` is kept), the score and grade, the kinds of data the page collects, the third parties it contacted (name, company, purpose, number of requests, whether consent was expected), the result of each check, cookie counts, whether a cookie banner was seen and what button was used. |
+| You file a grievance | The website, your subject and your description. Each person can file 5 per day. |
 
 ## What is never stored
 
@@ -24,9 +24,9 @@ Data only leaves your browser when you press a button that says so: **Save to da
 - **The text of pages** you visit.
 - Pages you did not save a report for.
 
-## Page addresses can contain private details
+## Page addresses
 
-The page address you save may include extra text after a `?` that some websites use for personal details. Only save reports for pages you are happy to store.
+Only the website's origin is saved (for example `https://example.com`). The extension cuts the address down before sending, and the server cuts it again, so paths and anything after a `?` are never stored. The website name still shows **which sites you chose to save a report for**, so only save reports you are happy to store.
 
 ## Complaint emails
 
@@ -42,10 +42,22 @@ The extension needs access to all websites so it can watch requests, cookies and
 
 ## Deleting your data
 
-Ask the person who runs the server to delete your account and everything linked to it. You can also log out in the extension to remove your login from your browser.
+You can delete everything yourself:
+
+- **Dashboard:** open **Account**, type your password, tick the box, press **Delete my account and data**.
+- **Extension:** Account tab, **Delete my account**, type your password.
+
+This removes your login, synced cookie list, saved reports, consents and grievances from the server. It cannot be undone. Two things it cannot do: take back a complaint email that was already sent to a website, and remove copies in database backups the host may keep for a short time.
+
+Logging out only removes your login from your browser; it does not delete data on the server.
+
+## Limits that protect you and others
+
+Login, sign-up, account deletion and complaints are limited per address or person, so the tool cannot be used to guess passwords or spam websites. Email addresses are not verified yet, so use an address you own.
 
 ## Changes
 
 If this note changes, the date below changes too.
 
-Last updated: December 2026
+Last updated: December 2026 (account deletion, origin-only saving, limits)
+

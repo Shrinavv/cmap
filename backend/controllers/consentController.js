@@ -699,6 +699,16 @@ const fileGrievance = async (req, res) => {
       return res.status(400).json({ message: "Please enter a valid domain (e.g. google.com)" });
     }
 
+    // NEW: at most 5 grievances per person per 24 hours, so nobody can use the tool to spam a website.
+    const DAILY_LIMIT = 5;
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const todayCount = await Grievance.countDocuments({ userId: req.user._id, createdAt: { $gte: since } });
+    if (todayCount >= DAILY_LIMIT) {
+      return res.status(429).json({
+        message: `You can file ${DAILY_LIMIT} grievances per day. Please try again tomorrow.`
+      });
+    }
+
     const grievance = await Grievance.create({
       userId: req.user._id,
       domain,
@@ -808,3 +818,4 @@ module.exports = {
   getAllGrievances,
   findDpdpContacts     // NEW: used by reportController ("Find grievance contact")
 };
+

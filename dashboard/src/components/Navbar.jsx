@@ -62,6 +62,15 @@ const Navbar = () => {
           Consent
         </Link>
 
+        <Link
+          to="/account"
+          style={linkStyle('account')}
+          onMouseEnter={() => setHovered('account')}
+          onMouseLeave={() => setHovered(null)}
+        >
+          Account
+        </Link>
+
         {user?.role === 'admin' && (
           <Link
             to="/admin/grievances"

@@ -18,6 +18,8 @@ You get the token from register or login.
 |---|---|---|---|---|
 | POST | `/auth/register` | No | anyone | Make an account |
 | POST | `/auth/login` | No | anyone | Log in |
+| POST | `/auth/delete-account` | Yes | user | Delete my account and all my data |
+| GET | `/health` (also `/api/health`) | No | anyone | Is the server awake? |
 | POST | `/cookies/sync` | Yes | user | Replace my saved cookie list with this list |
 | GET | `/cookies` | Yes | user | Get my saved cookie list |
 | POST | `/reports` | Yes | user | Save a website privacy report |
@@ -39,6 +41,7 @@ You get the token from register or login.
 | 401 | `{"message":"No token"}` | You did not send the Authorization header. |
 | 401 | `{"message":"Invalid token"}` | Token is wrong, older than 7 days, or the user no longer exists. Log in again. |
 | 403 | `{"message":"Access denied. Admin only."}` | The URL is for admins only. |
+| 429 | `{"message":"...","retryAfterSeconds":60}` | Too many tries. Wait that many seconds. The `Retry-After` header says the same. |
 | 500 | `{"message":"..."}` | Something broke on the server. The message says what. |
 
 ---
@@ -84,6 +87,38 @@ Body:
 The email is compared in lower case. Good answer (200): same shape as register.
 
 Bad answer (400): `{"message":"Invalid credentials"}` (same message for wrong email and wrong password).
+
+Limit: 10 tries per 15 minutes per IP address, then 429. Register is limited to 5 per hour per IP address.
+
+### POST `/auth/delete-account`
+
+Login needed. Body:
+
+```json
+{ "password": "secret123" }
+```
+
+Deletes the user, their synced cookies, saved reports, consents and grievances. Good answer (200):
+
+```json
+{
+  "success": true,
+  "message": "Your account and all data linked to it were deleted.",
+  "deleted": { "cookies": 120, "reports": 4, "consents": 0, "grievances": 1 }
+}
+```
+
+Bad answers: 400 `Please type your password to confirm.`, 401 `That password is not correct.`, 429 (5 tries per 15 minutes). A complaint email that was already sent cannot be taken back.
+
+### GET `/health`
+
+No login. Also available as `/api/health`. Used by the dashboard and the extension to wake and check the server.
+
+```json
+{ "ok": true, "db": true, "time": "2026-12-04T10:00:00.000Z" }
+```
+
+`db` is `false` when the server runs but is not connected to MongoDB.
 
 ---
 
@@ -295,6 +330,8 @@ Answer (201):
 
 The answer comes **right away**. The email search and send happen after that, in the background. A failed email does not change this answer. See [grievance-email.md](grievance-email.md).
 
+Limit: 5 grievances per person per 24 hours. The 6th gets 429 `You can file 5 grievances per day. Please try again tomorrow.`
+
 Bad answers (400):
 
 - `{"message":"Domain, subject and description are required"}`
@@ -329,3 +366,4 @@ Body (send one or both):
 Try these with real commands in [testing.md](../testing.md).
 
 Next: [Database](database.md)
+

@@ -18,12 +18,13 @@ Shown on every page except login and register.
 - **Dashboard** link goes to `/`.
 - **Reports** link goes to `/reports`.
 - **Consent** link goes to `/consent`.
+- **Account** link goes to `/account`.
 - **Admin Grievances** link goes to `/admin/grievances`. Only shown if your role is `admin`.
 - On the right: your role and name (or email if no name), and a red **Logout** button.
 
 ## Login (`/login`)
 
-Email and password, then **Login**. A wrong login shows the server's message in red (for example "Invalid credentials"). There is a link to Register.
+Email and password, then **Login**. A wrong login shows the server's message in red (for example "Invalid credentials"). While it waits it says the server may take up to a minute to wake up. After too many tries it says to wait 15 minutes. If your old login ended you will see "Your login ended. Please log in again." There is a link to Register.
 
 ## Register (`/register`)
 
@@ -46,6 +47,8 @@ There is **no Value column**. Cookie values are never sent to the server.
 The page does **not** refresh by itself. After a new sync in the extension, reload the page.
 
 ## Website Privacy Reports (`/reports`)
+
+Status words are **OK / Check / Concern**: observations from one visit, not legal findings. See [methodology](../methodology.md).
 
 Lists the reports you saved from the extension (**Save to dashboard**), newest first, latest 100.
 
@@ -100,8 +103,21 @@ Buttons on each row:
 
 If a non-admin opens this address by typing it in, the table stays empty (the backend answers 403). The page itself does not show an error message.
 
+## Account (`/account`)
+
+Shows your email and a **Delete my account** box. Type your password, tick "I understand this cannot be undone" and press the red button. Your login, synced cookies, saved reports, consents and grievances are deleted and you are sent to the login page. A complaint email that was already sent cannot be taken back.
+
+## Server status bar
+
+A yellow bar at the very top appears if the server does not answer within 3 seconds. The free server sleeps when nobody uses it. Opening any page wakes it, and the bar keeps trying for about a minute, then goes away by itself. A red bar means the server could not be reached at all.
+
+## Error messages
+
+Every page shows a plain sentence when something fails (server asleep, no internet, too many tries) instead of nothing.
+
 ## Login state and the 7 day limit
 
-The token lasts 7 days. After that, pages stop loading data but the dashboard does not log you out by itself. Click **Logout** and log in again. (The extension handles this better: it logs itself out and tells you.)
+The token lasts 7 days. After that, the next request logs you out and sends you to `/login` with a message. Log in again.
 
 Next: the [extension docs](../extension/overview.md).
+
