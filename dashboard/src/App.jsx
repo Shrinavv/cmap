@@ -6,6 +6,8 @@ import Dashboard from './pages/Dashboard.jsx';
 import Consent from './pages/Consent.jsx';
 import Reports from './pages/Reports.jsx';                      // NEW
 import AdminGrievances from './pages/AdminGrievances.jsx';
+import Account from './pages/Account.jsx';                      // NEW
+import ServerStatus from './components/ServerStatus.jsx';       // NEW
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 
 function Layout() {
@@ -16,6 +18,7 @@ function Layout() {
 
   return (
     <>
+      <ServerStatus />
       {!hideNavbar && <Navbar />}
       <Routes>
         <Route path="/login" element={<Login />} />
@@ -23,6 +26,7 @@ function Layout() {
         <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />   {/* NEW */}
         <Route path="/consent" element={<ProtectedRoute><Consent /></ProtectedRoute>} />
+        <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />   {/* NEW */}
         <Route
           path="/admin/grievances"
           element={
@@ -45,3 +49,4 @@ function App() {
 }
 
 export default App;
+

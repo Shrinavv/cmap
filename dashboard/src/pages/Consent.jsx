@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import api from '../api/client';
+import api, { explainError } from '../api/client';
 import ConsentCard from '../components/ConsentCard';
 
 const Consent = () => {
@@ -10,6 +10,8 @@ const Consent = () => {
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [message, setMessage] = useState('');
+  const [messageBad, setMessageBad] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const fetchData = async () => {
@@ -21,7 +23,7 @@ const Consent = () => {
       setConsents(consentRes.data.consents || []);
       setGrievances(grievanceRes.data.grievances || []);
     } catch (err) {
-      console.error(err);
+      setLoadError(explainError(err, 'Could not load your consents and grievances'));
     }
   };
 
@@ -33,14 +35,16 @@ const Consent = () => {
     e.preventDefault();
     setLoading(true);
     setMessage('');
+    setMessageBad(false);
 
     try {
       await api.post('/consent/grievance', { domain, subject, description });
-      setMessage("✅ Grievance filed successfully and notification sent to the website!");
+      setMessage("✅ Grievance saved. We will try to find the website's contact email and send it. The status below will update.");
       setDomain(''); setSubject(''); setDescription('');
       fetchData();
     } catch (err) {
-      setMessage("❌ Failed to file grievance");
+      setMessageBad(true);
+      setMessage('❌ ' + explainError(err, 'Failed to file grievance'));
     } finally {
       setLoading(false);
     }
@@ -49,6 +53,7 @@ const Consent = () => {
   return (
     <div style={{ padding: '2rem', maxWidth: '1100px', margin: '0 auto' }}>
       <h1>DPDP Consent & Grievance Management</h1>
+      {loadError && <p style={{ color: '#b91c1c' }}>{loadError}</p>}
 
       {/* Consents */}
       <h2 style={{ margin: '30px 0 15px' }}>Your Active Consents</h2>
@@ -90,7 +95,7 @@ const Consent = () => {
             {loading ? 'Submitting...' : 'Submit & Notify Website'}
           </button>
         </form>
-        {message && <p style={{marginTop:'15px', color:'green'}}>{message}</p>}
+        {message && <p style={{marginTop:'15px', color: messageBad ? '#b91c1c' : 'green'}}>{message}</p>}
       </div>
 
       {/* User's Grievances - View Only */}

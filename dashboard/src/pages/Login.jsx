@@ -1,24 +1,29 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/client.js';
+import api, { explainError } from '../api/client.js';
 import useAuthStore from '../store/authStore.js';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const { setToken, setUser } = useAuthStore();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError('');
+    setBusy(true);
     try {
       const res = await api.post('/auth/login', { email, password });
       setToken(res.data.token);
       setUser(res.data.user);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
+      setError(explainError(err, 'Login failed'));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -35,6 +40,10 @@ return (
   >
     <h2 style={{ marginBottom: "1.5rem" }}>Login</h2>
 
+    {new URLSearchParams(window.location.search).get('expired') && !error && (
+      <p style={{ color: '#92400e' }}>Your login ended. Please log in again.</p>
+    )}
+    {busy && <p style={{ color: '#6b7280', fontSize: 14 }}>Signing in... if the server was asleep this can take up to a minute.</p>}
     {error && <p style={{ color: 'red' }}>{error}</p>}
 
     <form
@@ -80,6 +89,7 @@ return (
 
       <button
         type="submit"
+        disabled={busy}
         style={{
           padding: '0.8rem',
           background: "#6baed6",
@@ -102,3 +112,4 @@ return (
 };
 
 export default Login;
+

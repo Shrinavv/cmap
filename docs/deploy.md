@@ -57,7 +57,7 @@ Follow [backend/setup.md](backend/setup.md), option A. In **Network Access**, al
 
    Do **not** set `PORT`. Leave `EMAIL_USER`, `EMAIL_PASS` and `EXTENSION_ID` empty (see "Safe settings for a test").
 5. Click **Create Web Service**. When the logs show `Backend running` and `MongoDB ... connected`, it is **Live**.
-6. Check: open `<your backend link>/api/auth/login`. You should see `Cannot GET /api/auth/login`.
+6. Check: open `<your backend link>/health`. You should see `{"ok":true,"db":true,...}`. `db:false` means the server runs but cannot reach MongoDB (check `MONGO_URI` and Atlas Network Access).
 
 ## Step 3: Dashboard on Render (Static Site)
 
@@ -113,6 +113,11 @@ On the backend service, open **Environment**, set `CORS_ORIGINS` to the dashboar
 | `DPDP_ALLOW_PRIVATE_HOSTS` | not set | Keeps the email finder away from private network addresses. |
 | Atlas Network Access `0.0.0.0/0` | fine for a test | Tighten it before a real launch. |
 
+## Notes for a hosted server
+
+- The server uses `trust proxy` so the limits count each visitor's own address. Do not remove it on Render.
+- The limit counters live in memory and reset when the free server sleeps and restarts.
+
 ## Updating after a change
 
 Push to GitHub. Render rebuilds both services by itself (Settings, **Auto-Deploy**, **On Commit**). If not, use **Manual Deploy**, then **Deploy latest commit**. Extension changes need a new zip.
@@ -121,6 +126,7 @@ Push to GitHub. Render rebuilds both services by itself (Settings, **Auto-Deploy
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| Login shows "Cannot reach the server" or a yellow bar | the server is asleep or the address is wrong | Wait a minute (the bar goes away when it is awake). If it stays, check `VITE_API_URL` and open `<backend>/health`. |
 | Login does nothing | wrong address, CORS, or the server is asleep | Open the browser's Network tab (F12). A request to `localhost` means `VITE_API_URL` is not set or the dashboard was not rebuilt. A CORS message means `CORS_ORIGINS` does not match the dashboard link exactly. A request that stays pending means the server is waking up. |
 | Backend exits at start with a Mongo error | Atlas blocks Render, or the password in `MONGO_URI` is wrong | Allow `0.0.0.0/0` in Network Access and check the string. |
 | `Cannot find module` in the build | Root Directory is wrong | Set it to `backend` or `dashboard`. |
@@ -128,3 +134,4 @@ Push to GitHub. Render rebuilds both services by itself (Settings, **Auto-Deploy
 | Extension says it cannot reach the backend | wrong address in the Account tab | Fix the addresses and press Save. |
 
 More: [troubleshooting.md](troubleshooting.md). What the tool can and cannot do: [known-limits.md](known-limits.md). What data it keeps: [PRIVACY.md](../PRIVACY.md).
+

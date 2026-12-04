@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/client.js';
+import api, { explainError } from '../api/client.js';
 import useAuthStore from '../store/authStore.js';
 
 const Register = () => {
@@ -8,18 +8,23 @@ const Register = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const { setToken, setUser } = useAuthStore();
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setError('');
+    setBusy(true);
     try {
       const res = await api.post('/auth/register', { name, email, password });
       setToken(res.data.token);
       setUser(res.data.user);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed');
+      setError(explainError(err, 'Registration failed'));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -36,7 +41,8 @@ const Register = () => {
     >
       <h2 style={{ marginBottom: "1.5rem" }}>Register</h2>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {busy && <p style={{ color: '#6b7280', fontSize: 14 }}>Creating your account... if the server was asleep this can take up to a minute.</p>}
+        {error && <p style={{ color: 'red' }}>{error}</p>}
 
       <form
         onSubmit={handleRegister}
@@ -94,6 +100,7 @@ const Register = () => {
 
         <button
           type="submit"
+          disabled={busy}
           style={{
             padding: '0.8rem',
             background: "#6baed6",
@@ -116,3 +123,4 @@ const Register = () => {
 };
 
 export default Register;
+
