@@ -191,6 +191,37 @@ All URLs are listed in [api.md](backend/api.md).
 
 Open Atlas **Browse Collections** or MongoDB Compass. You should see `users`, `cookies`, `grievances` and `sitereports` after the steps above. The user's `password` field is a long scrambled text starting with `$2`, never your real password. The `cookies` rows have no `value`.
 
+## Part 7: Reliability and privacy features
+
+### A. Server asleep
+1. On Render, wait 15 minutes without visiting. Open the dashboard. A yellow bar says the server is waking up. It goes away within about a minute.
+2. Open the extension popup. The same wait shows a yellow bar there. The report still works.
+
+### B. Friendly errors
+1. Stop the backend (or use a wrong `VITE_API_URL`) and try to log in. You see "Cannot reach the server..." in red, not silence.
+2. Log in with a wrong password 11 times in 15 minutes. The 11th says to wait 15 minutes.
+3. Log in, then change `JWT_SECRET` and restart the backend. The next click sends you to `/login` with "Your login ended."
+
+### C. Health check
+Open `<backend>/health`. You should see `{"ok":true,"db":true,...}`.
+
+### D. Complaint limit
+File 6 grievances in a day. The 6th says "You can file 5 grievances per day".
+
+### E. Save sends only the origin
+Save a report from a page whose address has `?something=1`. In the dashboard database (Atlas, `sitereports`), the `url` is only `https://site.com`.
+
+### F. Delete my account
+1. Register a test account, sync cookies, save a report, file a grievance.
+2. Dashboard, **Account**, type the wrong password: "That password is not correct."
+3. Type the right password, tick the box, press delete. You land on `/login`.
+4. In Atlas, the user and their cookies, reports and grievances are gone. Logging in again fails.
+5. Repeat from the extension's Account tab (**Delete my account**).
+
+### G. Observation wording
+Open any report. Labels read OK / Check / Concern. A cookie marked "(guess)" is mentioned as "Possible" and does not count toward the score.
+
 ## Reset between tests
 
 Empty the collections (see [database](backend/database.md#starting-fresh)) or delete the `cmap` database in Atlas or Compass. Then click Logout on the dashboard and in the extension, and register again. Remember to make your admin again with `makeAdmin.js`.
+

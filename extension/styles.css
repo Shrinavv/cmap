@@ -99,3 +99,7 @@ details summary { cursor: pointer; color: #2563eb; font-size: 12px; margin-top: 
 /* thin scrollbars */
 .panel::-webkit-scrollbar, .table-wrapper::-webkit-scrollbar { width: 8px; }
 .panel::-webkit-scrollbar-thumb, .table-wrapper::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+
+/* NEW: server status banner */
+.banner { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 6px; padding: 6px 8px; margin: 6px 0; font-size: 12px; }

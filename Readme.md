@@ -45,7 +45,7 @@ You do not need to install anything to look at the dashboard:
 - Dashboard: https://my-app-dashboard-nc8j.onrender.com
 - Extension: download `cmap-extension.zip` from the [Releases page](../../releases), unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the folder.
 
-The free server goes to sleep when nobody uses it, so the first login can take about a minute. Chrome, Edge and Brave on a computer only. See [PRIVACY.md](PRIVACY.md) for what is stored.
+The free server goes to sleep when nobody uses it, so the first login can take about a minute. The dashboard and the extension show a yellow "waking up" bar while that happens. Chrome, Edge and Brave on a computer only. See [PRIVACY.md](PRIVACY.md) for what is stored.
 
 ## What you need first
 
@@ -161,6 +161,7 @@ Everything is in the [docs](docs/README.md) folder.
 | Topic | Page |
 |---|---|
 | Docs home | [docs/README.md](docs/README.md) |
+| How findings are made and how sure they are | [docs/methodology.md](docs/methodology.md) |
 | **Extension** | |
 | What it does and how it is laid out | [docs/extension/overview.md](docs/extension/overview.md) |
 | How it sees what a website does | [docs/extension/how-it-works.md](docs/extension/how-it-works.md) |

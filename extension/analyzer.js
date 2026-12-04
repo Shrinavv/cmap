@@ -24,6 +24,19 @@
     sharing: 'Information only'
   };
 
+  // CHANGED: how sure are we? "observed" = we saw it happen. "guessed" = only the name matched a list.
+  const METHOD = {
+    version: 2,
+    basis: 'Observed in this browser during one visit. Not a legal finding.',
+    doc: 'docs/methodology.md'
+  };
+
+  // NEW: "0.4 s" / "12 s" text for evidence lines.
+  function secs(ms) {
+    if (ms == null || !isFinite(ms) || ms < 0) return null;
+    return ms < 10000 ? (ms / 1000).toFixed(1) + ' s' : Math.round(ms / 1000) + ' s';
+  }
+
   function check(id, status, title, plain, details) {
     return { id: id, status: status, title: title, section: SECTION[id] || '', plain: plain, details: details || [] };
   }
@@ -43,7 +56,11 @@
       const consentExpected = PUR[purpose].consent;
       const before = consentExpected && h.firstSeen < cutoff;
       const afterReject = consentExpected && !!firstAction && firstAction.action === 'reject' && h.lastSeen > firstAction.at;
+      // NEW: evidence - how long after the page started did we first see this request?
+      const firstAfterMs = s.startedAt ? h.firstSeen - s.startedAt : null;
       return {
+        firstAfterMs: firstAfterMs,
+        evidence: (secs(firstAfterMs) ? 'first request ' + secs(firstAfterMs) + ' after page start, ' : '') + h.count + ' request(s)',
         host: h.host, company: c ? c.company : '', purpose: purpose, purposeLabel: PUR[purpose].label,
         requests: h.count, consentExpected: consentExpected, beforeConsent: before, afterReject: afterReject,
         idParams: h.idParams || [], emailInUrl: !!h.emailInUrl, hashedId: !!h.hashedId, personalInBody: !!h.personalInBody
@@ -95,7 +112,10 @@
 
     // ------------------------------------------------------------ checks
     const trackers = thirdParties.filter((t) => t.consentExpected);
-    const trackerCookies = cookieRows.filter((c) => c.consentExpected && c.createdThisVisit);
+    // CHANGED: a cookie whose purpose was only GUESSED from its name is never used for a "concern".
+    // It is listed as "possible" instead (see docs/methodology.md).
+    const trackerCookies = cookieRows.filter((c) => c.consentExpected && c.createdThisVisit && !c.guess);
+    const guessedCookies = cookieRows.filter((c) => c.consentExpected && c.createdThisVisit && c.guess);
     const anyTracking = trackers.length > 0 || trackerCookies.length > 0;
     const anyCollect = anyTracking || fields.length > 0 || thirdParties.length > 0;
     const checks = [];
@@ -117,15 +137,16 @@
     } else {
       const bad = trackers.filter((t) => t.beforeConsent || t.afterReject);
       const badCookies = trackerCookies.filter((c) => c.beforeConsent);
-      const details = bad.map((t) => (t.company || t.host) + ' - ' + t.purposeLabel + (t.afterReject ? ' (kept going after you rejected)' : ''))
-        .concat(badCookies.map((c) => 'Cookie ' + c.name + ' - ' + c.purposeLabel));
+      const details = bad.map((t) => (t.company || t.host) + ' - ' + t.purposeLabel + ' (' + t.evidence + ')' + (t.afterReject ? ' - requests continued after you rejected' : ''))
+        .concat(badCookies.map((c) => 'Cookie ' + c.name + ' - ' + c.purposeLabel + ' (set before any choice)'))
+        .concat(guessedCookies.filter((c) => c.beforeConsent).map((c) => 'Possible: cookie ' + c.name + ' looks like ' + c.purposeLabel + ' from its name only (not confirmed)'));
       if (!firstAction) {
         checks.push(check('consent', 'fail', 'Consent before tracking',
-          trackers.length + ' tracking service(s) contacted before you made any cookie choice' +
-          (bannerSeen ? '.' : ', and no consent banner was found.'), details));
+          'We saw ' + trackers.length + ' tracking-type service(s) contacted before any cookie choice was made' +
+          (bannerSeen ? '.' : ', and we found no consent banner.'), details));
       } else if (details.length) {
         checks.push(check('consent', 'fail', 'Consent before tracking',
-          'Tracking ran before your choice or after you rejected.', details));
+          'We saw tracking-type requests before your choice, or after you rejected.', details));
       } else {
         checks.push(check('consent', 'pass', 'Consent before tracking',
           'Trackers only started after you chose "' + firstAction.action + '".'));
@@ -138,7 +159,7 @@
       if (b.rejectAvailable) checks.push(check('choice', 'pass', 'A real choice', 'The banner offers a reject option as well as accept.', b.buttons));
       else checks.push(check('choice', 'warn', 'A real choice', 'You can accept in one click, but we did not see a reject option on the first screen.', b.buttons));
     } else if (anyTracking) {
-      checks.push(check('choice', 'fail', 'A real choice', 'Trackers are active but we found no consent banner or choice.'));
+      checks.push(check('choice', 'fail', 'A real choice', 'We saw tracking-type activity but found no consent banner or choice on this page.'));
     } else {
       checks.push(check('choice', 'na', 'A real choice', 'No tracking seen, so no choice was needed.'));
     }
@@ -244,18 +265,21 @@
     const caveats = [];
     if (s.partial) caveats.push('The extension started watching after this page began loading. Reload the page for a complete picture.');
     if (now < CORE_DUTIES_FROM) caveats.push('The DPDP Act\'s core notice and consent duties apply from about May 2027. This report shows readiness, not a legal finding.');
+    if (guessedCookies.length) caveats.push(guessedCookies.length + ' cookie(s) were classified only by their name, so they were not used for any concern or the score. See docs/methodology.md.');
+    if (s.startedAt && now - s.startedAt < 8000) caveats.push('The page was opened less than 8 seconds ago. Some trackers load later, so wait a little and press Rescan.');
     caveats.push('Server-side processing, data sent from the website\'s own servers and anything in the privacy policy text cannot be seen from the browser.');
 
     return {
       site: s.site, url: s.url, generatedAt: now, partial: !!s.partial,
-      score: score, grade: grade, headline: headline,
+      score: score, grade: grade, headline: headline, method: METHOD,
       consent: { bannerSeen: bannerSeen, action: firstAction ? firstAction.action : null, banner: page && page.banner ? page.banner : null },
       dataCollected: dataCollected, thirdParties: thirdParties, cookies: cookieRows, checks: checks,
       storage: page && page.storage ? { local: page.storage.local.length, session: page.storage.session.length } : null,
       cookieStats: {
         total: cookieRows.length,
-        tracking: cookieRows.filter((c) => c.consentExpected).length,
-        beforeConsent: cookieRows.filter((c) => c.beforeConsent).length
+        tracking: cookieRows.filter((c) => c.consentExpected && !c.guess).length,
+        uncertain: cookieRows.filter((c) => c.consentExpected && c.guess).length,
+        beforeConsent: cookieRows.filter((c) => c.beforeConsent && !c.guess).length
       },
       caveats: caveats
     };
@@ -264,3 +288,4 @@
   root.CMAP = root.CMAP || {};
   root.CMAP.buildReport = buildReport;
 })(typeof self !== 'undefined' ? self : globalThis);
+

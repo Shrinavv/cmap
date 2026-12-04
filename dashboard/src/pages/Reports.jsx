@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import api from '../api/client';
+import api, { explainError } from '../api/client';
 
 // NEW PAGE: lists the privacy reports saved from the extension ("Save to dashboard").
 
 const gradeColor = { A: '#15803d', B: '#65a30d', C: '#ca8a04', D: '#ea580c', E: '#b91c1c' };
 const statusStyle = {
-  pass:    { bg: '#dcfce7', fg: '#166534', label: 'Pass' },
-  warn:    { bg: '#fef3c7', fg: '#92400e', label: 'Review' },
-  fail:    { bg: '#fee2e2', fg: '#991b1b', label: 'Fail' },
+  // CHANGED: observation words, not verdicts. The saved codes (pass/warn/fail) are unchanged.
+  pass:    { bg: '#dcfce7', fg: '#166534', label: 'OK' },
+  warn:    { bg: '#fef3c7', fg: '#92400e', label: 'Check' },
+  fail:    { bg: '#fee2e2', fg: '#991b1b', label: 'Concern' },
   info:    { bg: '#dbeafe', fg: '#1e40af', label: 'Info' },
   na:      { bg: '#f3f4f6', fg: '#4b5563', label: 'N/A' },
   unknown: { bg: '#f3f4f6', fg: '#4b5563', label: 'Unknown' }
@@ -32,7 +33,7 @@ const Reports = () => {
   useEffect(() => {
     api.get('/reports')
       .then((res) => setReports(res.data.reports || []))
-      .catch((err) => setError(err.response?.data?.message || 'Could not load reports'))
+      .catch((err) => setError(explainError(err, 'Could not load reports')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -71,7 +72,7 @@ const Reports = () => {
                 <strong>{r.domain}</strong>
                 <div style={{ color: '#6b7280', fontSize: 13 }}>
                   {new Date(r.createdAt).toLocaleString()} · {(r.thirdParties || []).length} third parties ·
-                  {' '}{tracking.length} tracking · {fails.length} failed check{fails.length === 1 ? '' : 's'}
+                  {' '}{tracking.length} tracking · {fails.length} concern{fails.length === 1 ? '' : 's'}
                 </div>
               </div>
               <span>{isOpen ? '▲' : '▼'}</span>
@@ -82,7 +83,10 @@ const Reports = () => {
                 <h4>Data this site takes</h4>
                 <p>{(r.dataCategories || []).join(' · ') || 'Nothing observed'}</p>
 
-                <h4>DPDP checks</h4>
+                <h4>What the extension observed, against DPDP duties</h4>
+                <p style={{ color: '#6b7280', fontSize: 13, margin: '0 0 6px' }}>
+                  Observations from one visit, not a legal finding. "Concern" means worth a closer look.
+                </p>
                 {(r.checks || []).map((c) => (
                   <div key={c.id} style={{ margin: '4px 0' }}>
                     <StatusBadge status={c.status} /> <strong>{c.title}</strong>{' '}
@@ -118,3 +122,4 @@ const Reports = () => {
 };
 
 export default Reports;
+

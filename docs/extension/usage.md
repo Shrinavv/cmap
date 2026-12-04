@@ -36,9 +36,9 @@ A table of the outside services the page contacted: the company and host, the pu
 
 Rows with a red background started before you made a choice.
 
-### DPDP Act checks
+### What we observed, against DPDP duties
 
-A list of checks with ✅ ⚠️ ❌ ℹ️ ➖. Each shows the law reference. Click **Details** to see the exact items (which services, which links). All checks are explained in [DPDP checks](dpdp-checks.md).
+A list of observations marked **OK**, **Check** or **Concern** (plus Info and N/A). These are observations from this one visit, not legal findings. The evidence (seconds after page start, request counts) is under **Details**. How it is made: [methodology](../methodology.md). Each shows the law reference. Click **Details** to see the exact items (which services, which links). All checks are explained in [DPDP checks](dpdp-checks.md).
 
 ### Cookies
 
@@ -74,10 +74,15 @@ The original cookie manager. One row for each cookie in the whole browser.
 
 - **Not logged in:** type an email and a password of 8 or more characters, then **Login** or **Register** (a new account named `User`).
 - **Logged in:** shows your email, with **Sync cookie list (names only)** and **Logout**.
+  - **Delete my account** (a fold-out under the buttons) asks for your password and deletes your account and all data on the server.
   - Sync sends each cookie's domain, name, purpose label, company, expiry, and flags. **Never the value.** It replaces what you synced before.
 - **Server addresses:** change the backend and dashboard addresses without editing code. See [install](install.md#changing-the-backend-and-dashboard-addresses).
 
-If your login has expired (7 days), the next backend action says "Session expired. Please log in again." and logs you out cleanly.
+If your login has expired (7 days), the next backend action says "Your login ended. Please log in again (Account tab)." and logs you out cleanly.
+
+**Server waking up:** when you open the popup it quietly knocks on the server so a sleeping free server starts early. If the server is slow, a yellow bar says so. Reports still work without the server. Requests give up after 25 seconds (70 for the contact search) with a message.
+
+**Save to dashboard** sends only the website's name (`https://example.com`), never the full page address, because addresses can carry private details.
 
 ## What it does not do
 
@@ -87,3 +92,4 @@ If your login has expired (7 days), the next backend action says "Session expire
 - It does not read what you type into forms.
 
 Next: [Testing](../testing.md)
+

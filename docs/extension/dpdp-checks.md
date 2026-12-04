@@ -2,15 +2,15 @@
 
 The report runs up to twelve checks. Each one is tied to a part of the Digital Personal Data Protection Act, 2023 (the "DPDP Act"). This page lists them all.
 
-> **Read this first.** The DPDP Rules were notified on 14 November 2025. The main notice and consent duties for companies apply about 18 months later, around **May 2027**. Until then the report is a **readiness indicator**, not a legal finding. It only sees what a browser can see. A "fail" means "this looks like a problem", not "this website broke the law". Have the section mapping checked by a lawyer or your guide before presenting it as compliance advice.
+> **Read this first.** The DPDP Rules were notified on 14 November 2025. The main notice and consent duties for companies apply about 18 months later, around **May 2027**. Until then the report is a **readiness indicator**, not a legal finding. It only sees what a browser can see. A "Concern" (saved as `fail`) means "worth a closer look", not "this website broke the law". Cookies classified only by their name are never used for a Concern. See [methodology](../methodology.md). Have the section mapping checked by a lawyer or your guide before presenting it as compliance advice.
 
 ## Status symbols
 
 | Symbol | Status | Meaning |
 |---|---|---|
-| ✅ | pass | Looks fine. |
-| ⚠️ | warn | Missing or unclear. May be a real gap, or the thing may be on another page. |
-| ❌ | fail | Something concerning was **observed**. |
+| ✅ | pass (**OK**) | Looks fine. |
+| ⚠️ | warn (**Check**) | Missing or unclear. May be a real gap, or the thing may be on another page. |
+| ❌ | fail (**Concern**) | Something concerning was **observed**. |
 | ℹ️ | info | Worth knowing. Does not change the score. |
 | ➖ | na | Not relevant on this page. Does not change the score. |
 | ❔ | unknown | The page could not be read yet. Does not change the score. |
@@ -39,7 +39,7 @@ The extension treats these purposes as normally needing your consent: **analytic
 ## Score and grade
 
 ```
-score = 100 - 18 for every fail - 7 for every warn      (never below 0)
+score = 100 - 18 for every Concern (fail) - 7 for every Check (warn)      (never below 0)
 ```
 
 | Score | Grade |
@@ -65,3 +65,4 @@ Pass, info, na and unknown never change the score. A clean page that contacts no
 Labels like Aadhaar, health or payment details are marked high risk in the chips. That is this tool's own ranking of harm if misused. **The DPDP Act has no separate "sensitive personal data" class.**
 
 Next: [Install](install.md)
+

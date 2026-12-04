@@ -39,7 +39,8 @@
   }
 
   // ---------------------------------------------------------------- report
-  const LABEL = { pass: 'Pass', warn: 'Review', fail: 'Fail', info: 'Info', na: 'N/A', unknown: 'Unknown' };
+  // CHANGED: observation words instead of verdicts. (The saved status codes pass/warn/fail stay the same.)
+  const LABEL = { pass: 'OK', warn: 'Check', fail: 'Concern', info: 'Info', na: 'N/A', unknown: 'Unknown' };
   async function loadReport() {
     const root = $('reportRoot');
     root.className = 'muted';
@@ -101,7 +102,8 @@
     }
 
     // 4. DPDP checks
-    root.append(h('h2', { text: 'DPDP Act checks' }));
+    root.append(h('h2', { text: 'What we observed, against DPDP duties' }));
+    root.append(h('div', { class: 'muted small', text: 'These are observations from this one visit, not a legal finding. "Concern" means worth a closer look. Open Details to see the evidence.' }));
     r.checks.forEach((c) => {
       const row = h('div', { class: 'check st-' + c.status },
         h('div', { class: 'ico' }, h('span', { class: 'badge b-' + c.status, text: LABEL[c.status] || '' })),
@@ -117,7 +119,8 @@
 
     // 5. cookies
     root.append(h('h2', { text: 'Cookies (' + r.cookieStats.total + ')' }));
-    root.append(h('p', { class: 'muted', text: r.cookieStats.tracking + ' look like tracking cookies; ' + r.cookieStats.beforeConsent + ' were set before you made a choice.' }));
+    root.append(h('p', { class: 'muted', text: r.cookieStats.tracking + ' look like tracking cookies; ' + r.cookieStats.beforeConsent + ' were set before you made a choice.' +
+      (r.cookieStats.uncertain ? ' ' + r.cookieStats.uncertain + ' more are only a guess from their name and are not counted.' : '') }));
     if (r.cookies.length) {
       const body = h('tbody');
       r.cookies.slice(0, 60).forEach((c) => body.append(h('tr', { class: c.beforeConsent ? 'bad' : '', title: c.description },
@@ -244,6 +247,7 @@
     const { token, user } = await A.getSession();
     $('loggedOut').classList.toggle('hidden', !!token);
     $('loggedIn').classList.toggle('hidden', !token);
+    $('deleteBox').classList.toggle('hidden', !token);
     if (token && user) $('whoami').textContent = user.email;
     const cfg = await A.config();
     $('backendUrlInput').value = cfg.backendUrl;
@@ -261,6 +265,19 @@
     catch (e) { authMsg(e.message, true); }
   });
   $('logoutBtn').addEventListener('click', async () => { await A.logout(); authMsg('Logged out.'); renderAccount(); });
+
+  // NEW: delete my account (asks for the password again, and one more "are you sure")
+  $('deleteBtn').addEventListener('click', async () => {
+    const pw = $('deletePassword').value;
+    if (!pw) { authMsg('Type your password to confirm.', true); return; }
+    if (!confirm('Delete your account and ALL data linked to it? This cannot be undone.')) return;
+    try {
+      const r = await A.deleteAccount(pw);
+      $('deletePassword').value = '';
+      authMsg(r.message || 'Account deleted.');
+      renderAccount();
+    } catch (e) { authMsg(e.message, true); }
+  });
 
   // Sends cookie NAMES, domain, flags and purpose. Never the cookie value.
   $('syncBtn').addEventListener('click', async () => {
@@ -284,6 +301,25 @@
     authMsg('Addresses saved.');
   });
 
+  // ------------------------------------------------------------------ server status (NEW)
+  // The free server sleeps when nobody uses it. We knock on /health as soon as the popup opens,
+  // which wakes it, so it is ready by the time you press "Save to dashboard".
+  function serverNote(text) {
+    const el = $('serverNote');
+    el.textContent = text || '';
+    el.classList.toggle('hidden', !text);
+  }
+  A.onSlow(() => serverNote('The server is slow to answer. It may be waking up (this can take about a minute). Please wait...'));
+
+  async function checkServer() {
+    const r = await A.ping();
+    if (r.ok) serverNote('');
+    else if (r.reason === 'slow') serverNote('The server is waking up (about a minute). Reports still work; saving needs the server.');
+    else serverNote('Cannot reach the server. Reports still work on your computer; saving and sync need the server.');
+  }
+
   // ------------------------------------------------------------------ boot
   loadReport();
+  checkServer();
 })();
+

@@ -31,6 +31,7 @@ These docs are split in three parts, one for each piece of CMAP, plus pages that
 - [Deploy](deploy.md) - put CMAP online for free
 - [Testing](testing.md) - try the whole project from zero
 - [Troubleshooting](troubleshooting.md) - common errors and fixes
+- [Methodology](methodology.md) - how findings are made, how sure they are, where they can be wrong
 - [Known limits](known-limits.md) - what is missing or unsafe right now
 
 ## Words used in these docs
@@ -58,3 +59,4 @@ These docs are split in three parts, one for each piece of CMAP, plus pages that
 | MongoDB | The database. |
 | `.env` file | A text file with your private settings (passwords, database address). It is never uploaded to GitHub. |
 | Terminal | The text window where you type commands. Command Prompt or PowerShell on Windows, Terminal on macOS and Linux. |
+

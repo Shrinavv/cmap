@@ -10,7 +10,7 @@ The extension sees what a page does inside your browser: requests, cookies, form
 
 ### Heuristics, not verdicts
 
-- The tracker list (about 115 domains) and the cookie database (about 30 patterns) are small and written by hand. Many real trackers will show as "Unclassified third party", and unknown cookies are labelled "(guess)".
+- The tracker list (about 115 domains) and the cookie database (about 30 patterns) are small and written by hand. Many real trackers will show as "Unclassified third party", and unknown cookies are labelled "(guess)". **A cookie classified only by its name is never used for a Concern or the score.** See [methodology](methodology.md).
 - "Needs consent" is a simplification by purpose (analytics, advertising, session recording, social). The real rule depends on the website's purpose and legal basis.
 - Cookie banners are found by looking for common names and structures. Banners inside iframes or shadow DOM (used by some consent tools) are not found, and Accept / Reject clicks on them are not seen.
 - "No privacy / grievance / rights link found" only means none was on **this page**. It may be on another page. These are shown as warnings, not failures.
@@ -24,7 +24,7 @@ The timing is only exact if the extension saw the page load from the beginning. 
 
 ### The score is indicative
 
-The grade is `100 - 18 per fail - 7 per warn`. It is a simple readiness indicator, not a legal rating.
+The words on screen are **OK / Check / Concern** (saved internally as pass / warn / fail). The grade is `100 - 18 per Concern - 7 per Check`. It is a simple readiness indicator, not a legal rating.
 
 ### The law timing
 
@@ -51,11 +51,11 @@ After a save, a sync or an admin reply, reload the page to see changes.
 
 - `dashboard/.env` or the host's settings (`VITE_API_URL`). The code default is `http://localhost:5000/api`.
 
-### Expired login in the dashboard is not handled
+### Expired login in the dashboard
 
-Tokens last 7 days. When one runs out, dashboard requests fail but it still looks logged in. Log out and in again. (The extension handles this and logs itself out with a message.)
+Tokens last 7 days. When one runs out, the dashboard now logs you out and sends you to the login page with a short message.
 
-### The extension's Delete does not touch the server copy
+### The extension's cookie Delete does not touch the server copy
 
 Delete only removes the cookie from the browser. The synced list on the server stays until the next sync replaces it.
 
@@ -63,12 +63,18 @@ Delete only removes the cookie from the browser. The synced list on the server s
 
 No automatic tests and no linter.
 
+## Things you can now do (added in this version)
+
+- **Delete your account:** the dashboard has an **Account** page, and the extension's Account tab has **Delete my account**. Both ask for your password. See [PRIVACY.md](../PRIVACY.md).
+- **See why something failed:** the dashboard and the extension show a plain message for "server asleep", "no internet", "too many tries" and "login ended".
+- **Health check:** `GET /health` tells you if the server is awake (see [api.md](backend/api.md#get-health)).
+
 ## Safety gaps to know about
 
 If you plan to put this on the internet, fix these first.
 
 1. **Login token is kept in `localStorage`** in the dashboard. Any script running on that page could read it.
-2. **No limit on login tries.** Passwords must be 8 or more characters, but there is no other rule and no lock-out.
+2. **Limits are simple.** Login (10 tries per 15 minutes per IP address), sign-up (5 per hour per IP address), account deletion (5 per 15 minutes) and complaints (5 per person per 24 hours) are limited. The counters live in the server's memory, so a restart (including Render waking up) resets them. Passwords must be 8 or more characters. **Email addresses are not verified**: anyone can register with an address that is not theirs. Fixing that needs a real email service.
 3. **The grievance crawler sends real emails** to real addresses. Guessed addresses (`grievance@`, `dpo@`, `privacy@`, `support@`) are used when nothing better is found.
 4. **The email crawler accepts broken HTTPS certificates.**
 5. **Emails are sent with `EMAIL_USER`** as the sender, and the code is tied to Gmail.
@@ -101,3 +107,4 @@ For anyone who read an older copy of this page:
 - Cookie purposes come from a bundled list and name guesses.
 - `validator` and `hooks/useAuth.js` are present but unused.
 - Emails are compared in lower case. Accounts made earlier with capital letters need to be re-registered.
+
