@@ -1,6 +1,29 @@
 # Testing the whole project
 
-This page walks you through testing CMAP from nothing. It works on Windows, macOS and Linux. The project has no automatic tests, so this is all by hand.
+This page walks you through testing CMAP from nothing. It works on Windows, macOS and Linux. The parts below are done by hand. Part 0 shows the automatic tests that check the code for you.
+
+## Part 0: Automatic tests (2 minutes)
+
+These check the report logic, the tracker and cookie lists, the rate limiter, consent recording and account deletion. They need no database and no internet.
+
+1. Install Node 18 or newer.
+2. Install the backend packages once (some tests load backend code):
+   ```
+   cd backend
+   npm install
+   cd ..
+   ```
+3. In the project root, run:
+   ```
+   npm test
+   ```
+4. You should see a summary ending with `# fail 0`. If something fails, the name of the test says what broke.
+
+The same tests run on GitHub on every push (the **Actions** tab). A green tick means they passed and the dashboard builds.
+
+What is covered: `tests/analyzer.test.js` (report, score, evidence, cookie guesses), `tests/rules.test.js` (domains, trackers, cookie names), `tests/data.test.js` (data files and script load order), `tests/require.test.js`, `tests/rateLimit.test.js`, `tests/consent-record.test.js` and `tests/auth-delete.test.js`.
+
+What is not covered: the popup screens, the dashboard pages, real network requests and the contact finder. Test those by hand with the parts below.
 
 ## A note on emails
 
@@ -218,7 +241,16 @@ Save a report from a page whose address has `?something=1`. In the dashboard dat
 4. In Atlas, the user and their cookies, reports and grievances are gone. Logging in again fails.
 5. Repeat from the extension's Account tab (**Delete my account**).
 
-### G. Observation wording
+### G. Cookie choices (consent) reach the dashboard
+1. Reload the extension (`chrome://extensions`). Log in on its Account tab and tick **Record my cookie choices**.
+2. Open a website that shows a cookie banner (for example a news or company site) in a fresh tab. Click **Accept** or **Reject**.
+3. Open the popup. The report says "Your cookie choice on this site: accept (recorded on your dashboard)".
+4. Dashboard, **Consent** page: a card for that website appears, with the time. Atlas, collection `consents`: one document with `domain` and `action`.
+5. Click **Withdraw consent**: the card flips to "Not granted / withdrawn" and a message explains what to do next.
+6. Untick the box, click a banner on another site: nothing is recorded, but the popup shows **Record my cookie choice**. Press it and the site appears.
+7. No banner seen on a site (banner in an iframe)? Nothing is recorded. That is listed in known limits.
+
+### H. Observation wording
 Open any report. Labels read OK / Check / Concern. A cookie marked "(guess)" is mentioned as "Possible" and does not count toward the score.
 
 ## Reset between tests

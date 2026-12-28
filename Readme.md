@@ -134,6 +134,8 @@ If you had an older CMAP version loaded, **Remove** it first.
 
 A full step-by-step test is in [docs/testing.md](docs/testing.md).
 
+**Automatic tests:** run `npm install` once inside `backend/`, then `npm test` in the project root. The same tests run on GitHub for every push. Rules for changing the code (for people and AI agents) are in [AGENTS.md](AGENTS.md).
+
 ### 6. Make an admin (optional)
 
 Register normally first, then in `backend/`:
@@ -191,6 +193,10 @@ Everything is in the [docs](docs/README.md) folder.
 ```
 cmap/
 ├── Readme.md
+├── AGENTS.md                  rules for changing the code (people and AI agents)
+├── package.json               only runs the tests: npm test
+├── tests/                     automatic tests
+├── .github/workflows/ci.yml   runs the tests and builds the dashboard on every push
 ├── docs/                      all documentation
 ├── backend/
 │   ├── server.js              starts the server
@@ -216,7 +222,8 @@ cmap/
     ├── background.js          service worker: watches requests and cookies per tab
     ├── hook.js                runs inside the page: sees location, camera, canvas, JS cookies
     ├── content.js             reads forms, cookie banner, privacy links
-    ├── rules.js               tracker list, cookie database, form-field detectors
+    ├── data/                  tracker list and cookie rules (data only)
+    ├── rules.js               domain, tracker and cookie functions, form-field detectors
     ├── analyzer.js            turns what was seen into the report and DPDP checks
     ├── popup.html / popup.js  the popup (Report, Cookies, Account tabs)
     ├── auth.js                login and backend calls

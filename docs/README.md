@@ -11,6 +11,7 @@ These docs are split in three parts, one for each piece of CMAP, plus pages that
 3. [DPDP checks](extension/dpdp-checks.md) - every check, the score and the grade
 4. [Install](extension/install.md) - add it to Chrome, Edge or Brave
 5. [Usage](extension/usage.md) - every tab and button
+6. [Data files](extension/data-files.md) - add a tracker or a cookie
 
 ## Backend (the server)
 
@@ -29,7 +30,7 @@ These docs are split in three parts, one for each piece of CMAP, plus pages that
 ## Everything together
 
 - [Deploy](deploy.md) - put CMAP online for free
-- [Testing](testing.md) - try the whole project from zero
+- [Testing](testing.md) - automatic tests, and trying the whole project from zero
 - [Troubleshooting](troubleshooting.md) - common errors and fixes
 - [Methodology](methodology.md) - how findings are made, how sure they are, where they can be wrong
 - [Known limits](known-limits.md) - what is missing or unsafe right now

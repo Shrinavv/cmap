@@ -20,7 +20,8 @@ extension/
 ├── background.js     service worker: watches network requests and cookie changes per tab, builds reports
 ├── hook.js           runs inside the page: sees location, camera/mic, clipboard, canvas reads, JS cookies, storage writes
 ├── content.js        reads forms, the cookie banner, privacy / grievance links; notices Accept / Reject clicks
-├── rules.js          tracker list, cookie database, form-field detectors, banner and link patterns
+├── data/             DATA ONLY: trackers.js (known tracker hosts) and cookie-rules.js (known cookies)
+├── rules.js          domain, tracker and cookie functions, form-field detectors, banner and link patterns
 ├── analyzer.js       turns what was seen into the report, DPDP checks and score
 ├── popup.html        the popup window (three tabs)
 ├── popup.js          the popup logic
@@ -28,7 +29,7 @@ extension/
 └── styles.css        looks
 ```
 
-`rules.js`, `analyzer.js` and `auth.js` are plain scripts that attach themselves to one shared object called `CMAP`. That is how three different places (service worker, page script, popup) can share the same code without a build tool.
+The files in `data/`, `rules.js`, `analyzer.js` and `auth.js` are plain scripts that attach themselves to one shared object called `CMAP`. That is how three different places (service worker, page script, popup) can share the same code without a build tool.
 
 ## Permissions it asks for (`manifest.json`)
 

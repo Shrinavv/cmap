@@ -57,10 +57,10 @@ Always listening, even though the browser stops it when idle. It:
 
 ### 4. `analyzer.js` and `rules.js` (the brain)
 
-`rules.js` holds the knowledge:
+`rules.js` holds the knowledge, and the two big lists live in `data/` so they are easy to extend (see [data files](data-files.md)):
 
-- about 115 known tracker, ad, analytics, payment, chat and CDN domains, each with a company and a purpose,
-- about 30 cookie name patterns with a company, purpose and plain description (and a name-based guess for the rest, marked "guess"),
+- about 115 known tracker, ad, analytics, payment, chat and CDN domains, each with a company and a purpose (`data/trackers.js`),
+- about 30 cookie name patterns with a company, purpose and plain description (`data/cookie-rules.js`), plus a name-based guess for the rest, marked "guess",
 - the form-field detectors,
 - the patterns for banners, buttons and links,
 - plain labels for the kinds of data and the purposes.
