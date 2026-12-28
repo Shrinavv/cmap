@@ -273,4 +273,8 @@
     registrableDomain, classifyHost, classifyCookie, classifyField,
     DATA, PURPOSES, CONSENT, NOTICE
   };
+
+  // NEW: also work with require() in Node (tests, backend, other tools). In the browser `module`
+  // does not exist, so this line does nothing there.
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.CMAP.rules;
 })(typeof self !== 'undefined' ? self : globalThis);

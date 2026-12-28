@@ -3,7 +3,8 @@
 // Loaded by the service worker with importScripts('rules.js', 'analyzer.js').
 (function (root) {
   'use strict';
-  const R = root.CMAP.rules;
+  // In the browser, rules.js was loaded first and put itself on CMAP. In Node, load it ourselves.
+  const R = (root.CMAP && root.CMAP.rules) || require('./rules.js');
   const DAY = 86400000;
 
   // Core DPDP notice/consent duties start applying about 18 months after the Rules (Nov 2025).
@@ -272,7 +273,14 @@
     return {
       site: s.site, url: s.url, generatedAt: now, partial: !!s.partial,
       score: score, grade: grade, headline: headline, method: METHOD,
-      consent: { bannerSeen: bannerSeen, action: firstAction ? firstAction.action : null, banner: page && page.banner ? page.banner : null },
+      consent: {
+        bannerSeen: bannerSeen, action: firstAction ? firstAction.action : null, banner: page && page.banner ? page.banner : null,
+        // NEW: the NEWEST choice on this page and whether it already reached the dashboard
+        latestAction: s.consent && s.consent.latest ? s.consent.latest.action : null,
+        latestAt: s.consent && s.consent.latest ? s.consent.latest.at : null,
+        recorded: s.consent && s.consent.recorded ? s.consent.recorded : null,
+        recordError: (s.consent && s.consent.recordError) || ''
+      },
       dataCollected: dataCollected, thirdParties: thirdParties, cookies: cookieRows, checks: checks,
       storage: page && page.storage ? { local: page.storage.local.length, session: page.storage.session.length } : null,
       cookieStats: {
@@ -287,5 +295,8 @@
 
   root.CMAP = root.CMAP || {};
   root.CMAP.buildReport = buildReport;
+
+  // NEW: also work with require() in Node. Does nothing in the browser (no `module` there).
+  if (typeof module !== 'undefined' && module.exports) module.exports = { buildReport: buildReport };
 })(typeof self !== 'undefined' ? self : globalThis);
 
