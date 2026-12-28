@@ -1,0 +1,11 @@
+{
+  "name": "cmap",
+  "private": true,
+  "description": "Root package: only runs the automated tests. The real apps are in backend/ and dashboard/.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
