@@ -1,7 +1,3 @@
-# CI: runs on every push and pull request. It checks two things:
-#   1. the automated tests pass          (npm test, from the project root)
-#   2. the dashboard still builds         (npm run build, inside dashboard/)
-# A red cross on GitHub means one of them broke.
 name: CI
 
 on:
@@ -13,10 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
