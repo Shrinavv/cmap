@@ -39,9 +39,14 @@ The DPDP Rules, 2025 were notified on 14 November 2025. The main notice and cons
 
 ## Things that are not finished
 
-### The Withdraw Consent button does nothing
+### Cookie choices: what is and is not recorded
 
-On the Consent page, the button calls an empty function (`onWithdraw={() => {}}`). Also, no screen creates consents, so the "Your Active Consents" list is normally empty. The backend URLs for recording and withdrawing consent work (see [api.md](backend/api.md)), but only when called directly.
+- The extension records a choice only when it sees a click on a banner button it recognises, and only on the top page. Banners inside iframes or shadow DOM (some consent tools) are not seen, so nothing is recorded for them.
+- It reads the button's words ("Accept all", "Reject", "Only necessary"...). A button with unusual words, or a "Save my settings" button, is not recognised. Choose "Manage" style choices are not recorded.
+- Recording only happens if you are logged in and either turned on "Record my cookie choices" or pressed "Record my cookie choice". It is off by default because it sends the website name.
+- If the free server is asleep at that moment, the automatic send can fail. The report then says "could not record", and the button retries.
+- **Withdraw** marks your own record only. A website is never told and its cookies are not removed by it.
+- It records what **you clicked**. It is not a legal consent register and does not prove what the website did with it.
 
 ### The dashboard does not auto-refresh
 

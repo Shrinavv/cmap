@@ -270,17 +270,25 @@ Answer (200):
 
 ### POST `/consent/record`
 
-Saves a choice. If you already have one for the same `cookieId`, it is updated instead of making a second one.
+Saves what you chose on one website's cookie banner. The extension calls this when you click Accept or Reject (if you turned on "Record my cookie choices", or pressed "Record my cookie choice").
 
 Body:
 
 ```json
-{ "cookieId": "6660...", "consentType": "analytics", "consentGiven": true }
+{ "domain": "mckinsey.com", "action": "accept" }
 ```
 
-`consentType` should be one of `necessary`, `analytics`, `marketing`, `preferences`.
+- `domain`: the website name only (no `https://`, no path). Required.
+- `action`: `accept` or `reject`. Required.
+- `source`: optional, `extension` (default) or `manual`.
 
-Answer (200): `{"success":true,"consent":{ ... }}`
+There is **one row per person per website**. Sending it again for the same website updates the row (`action`, `consentGiven`, `timestamp`) and adds to its `history` (last 20 changes). `accept` sets `consentGiven` to `true`; `reject` sets it to `false`.
+
+Answer (200): `{"success":true,"consent":{ "domain":"mckinsey.com", "action":"accept", "consentGiven":true, ... }}`
+
+Bad answers (400): `Please send a website name like example.com`, `action must be "accept" or "reject"`. Limit: 120 per user per hour (429 after that).
+
+**Old way (still works):** `{ "cookieId": "6660...", "consentType": "analytics", "consentGiven": true }` saves one row per `cookieId`. Nothing in the project uses it any more.
 
 ### POST `/consent/withdraw`
 
@@ -290,13 +298,13 @@ Body:
 { "consentId": "6661..." }
 ```
 
-Sets `consentGiven` to `false` and records the time in `withdrawnAt`. It only works on **your own** consents.
+Sets `consentGiven` to `false`, `action` to `withdrawn`, records the time in `withdrawnAt` and adds to `history`. It only works on **your own** consents. It changes **your record only**; the website is not told.
 
 Answer (200): `{"success":true,"message":"Consent withdrawn"}`. Someone else's or unknown id: 404 `{"message":"Consent not found"}`.
 
 ### GET `/consent`
 
-Answer (200): `{"success":true,"consents":[ ... ]}` (your own only).
+Answer (200): `{"success":true,"consents":[ ... ]}` (your own only, newest first).
 
 ---
 

@@ -650,10 +650,43 @@ const notifyFiduciary = async ({ grievance, domain, subject, description }) => {
   }
 };
 
+// NEW: a website name like example.com (no http://, no path)
+const CONSENT_DOMAIN_RE = /^(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
+
+// POST /api/consent/record
+// NEW way (the extension): { "domain": "example.com", "action": "accept" | "reject" }
+//   -> one row per user + website; sending it again updates the row and adds to its history.
+// OLD way (kept so nothing breaks): { cookieId, consentType, consentGiven }
 const recordConsent = async (req, res) => {
   try {
-    const { cookieId, consentType, consentGiven } = req.body;
     const userId = req.user._id;
+
+    if (req.body.domain !== undefined) {
+      const domain = String(req.body.domain || '').trim().toLowerCase().replace(/^\./, '');
+      const action = String(req.body.action || '').toLowerCase();
+      if (!CONSENT_DOMAIN_RE.test(domain)) {
+        return res.status(400).json({ message: 'Please send a website name like example.com' });
+      }
+      if (!['accept', 'reject'].includes(action)) {
+        return res.status(400).json({ message: 'action must be "accept" or "reject"' });
+      }
+      const source = req.body.source === 'manual' ? 'manual' : 'extension';
+      const now = new Date();
+
+      const consent = await Consent.findOneAndUpdate(
+        { userId, domain },
+        {
+          $set: { action, consentGiven: action === 'accept', source, timestamp: now },
+          $unset: { withdrawnAt: '' },
+          $push: { history: { $each: [{ action, at: now }], $slice: -20 } }
+        },
+        { upsert: true, new: true, runValidators: true }
+      );
+      return res.json({ success: true, consent });
+    }
+
+    // ---- old way ----
+    const { cookieId, consentType, consentGiven } = req.body;
 
     const consent = await Consent.findOneAndUpdate(
       { userId, cookieId },
@@ -673,7 +706,10 @@ const withdrawConsent = async (req, res) => {
     // CHANGED: match on userId too, so one user cannot withdraw another user's consent.
     const updated = await Consent.findOneAndUpdate(
       { _id: consentId, userId: req.user._id },
-      { consentGiven: false, withdrawnAt: Date.now() },
+      {
+        $set: { consentGiven: false, withdrawnAt: new Date(), action: 'withdrawn' },
+        $push: { history: { $each: [{ action: 'withdrawn', at: new Date() }], $slice: -20 } }
+      },
       { new: true }
     );
     if (!updated) return res.status(404).json({ message: "Consent not found" });
@@ -737,7 +773,7 @@ const fileGrievance = async (req, res) => {
 
 const getConsents = async (req, res) => {
   try {
-    const consents = await Consent.find({ userId: req.user._id });
+    const consents = await Consent.find({ userId: req.user._id }).sort({ timestamp: -1 });
     res.json({ success: true, consents });
   } catch (error) {
     res.status(500).json({ message: error.message });

@@ -46,6 +46,8 @@ How many cookies belong to this site and its outside services, how many look lik
 
 ### Buttons
 
+**Record my cookie choice** shows after you clicked Accept or Reject on a banner and it is not on the dashboard yet. The report also says "Your cookie choice on this site: ...".
+
 | Button | What it does |
 |---|---|
 | **Rescan** | Reads the page again and rebuilds the report. Use it after you click a banner. |
@@ -74,6 +76,7 @@ The original cookie manager. One row for each cookie in the whole browser.
 
 - **Not logged in:** type an email and a password of 8 or more characters, then **Login** or **Register** (a new account named `User`).
 - **Logged in:** shows your email, with **Sync cookie list (names only)** and **Logout**.
+  - **Record my cookie choices** (tick box, off by default): when you click Accept or Reject on a cookie banner, the website name and your choice are sent to your dashboard's Consent page. Only those two things.
   - **Delete my account** (a fold-out under the buttons) asks for your password and deletes your account and all data on the server.
   - Sync sends each cookie's domain, name, purpose label, company, expiry, and flags. **Never the value.** It replaces what you synced before.
 - **Server addresses:** change the backend and dashboard addresses without editing code. See [install](install.md#changing-the-backend-and-dashboard-addresses).

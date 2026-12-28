@@ -63,11 +63,16 @@ Not stored: cookie values, page content, what you typed, the full address you vi
 | Field | Type | Notes |
 |---|---|---|
 | `userId` | link to User | Required. |
-| `cookieId` | link to Cookie | Optional. |
-| `consentType` | `necessary`, `analytics`, `marketing`, `preferences` | Default `necessary`. |
-| `consentGiven` | true / false | Default `true`. |
+| `domain` | text | The website, for example `mckinsey.com`. One row per user + website (a unique index). |
+| `action` | `accept`, `reject`, `withdrawn` | What the person did last. |
+| `source` | `extension`, `manual` | Where it came from. Default `extension`. |
+| `history` | list | Last 20 changes, each `{ action, at }`. |
+| `consentGiven` | true / false | `accept` = true. `reject` and `withdrawn` = false. |
 | `withdrawnAt` | date | Set when withdrawn. |
 | `timestamp` | date | Last time it was saved. |
+| `cookieId`, `consentType` | old fields | Only on old rows from before per-website records. They have no `domain`. |
+
+If you ever see an index error about `userId_1_domain_1` in the backend logs, the collection had duplicates. Clear it with `db.consents.deleteMany({})` and restart.
 
 ## Grievance (`models/Grievance.js`)
 
@@ -103,3 +108,4 @@ db.sitereports.deleteMany({})
 Or delete the whole `cmap` database in Atlas or Compass. It is made again on the next save. After this, log out in the dashboard and the extension, and register again.
 
 Next: [Grievance email](grievance-email.md)
+

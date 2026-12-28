@@ -129,6 +129,7 @@
       if (!b) return;
       const text = buttonText(b);
       if (!text || text.length > 40) return;
+      if (!lastBanner) scanBanner();      // NEW: the banner may have appeared after the last scan
       const inBanner = !!(lastBanner && lastBanner.contains(b));
       if (R.CONSENT.reject.test(text) && (inBanner || lastBanner)) {
         send({ type: 'CONSENT_ACTION', action: 'reject', t: Date.now() });
@@ -230,3 +231,4 @@
     if (msg && msg.type === 'RESCAN') { report(); sendResponse({ ok: true }); }
   });
 })();
+

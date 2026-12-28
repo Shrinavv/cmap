@@ -72,6 +72,12 @@
         h('div', { class: 'muted small', text: 'Indicative transparency score based on what this browser could observe.' }))
     ));
     r.caveats.slice(0, r.partial ? 3 : 2).forEach((c) => root.append(h('div', { class: 'caveat', text: c })));
+    // NEW: what you clicked on the cookie banner, and whether the dashboard knows
+    if (r.consent.latestAction) {
+      const note = r.consent.recorded ? ' (recorded on your dashboard)'
+        : r.consent.recordError ? ' (could not record: ' + r.consent.recordError + ')' : ' (not recorded)';
+      root.append(h('div', { class: 'muted small', text: 'Your cookie choice on this site: ' + r.consent.latestAction + note }));
+    }
 
     // 2. what is taken
     root.append(h('h2', { text: 'Data this page takes' }));
@@ -137,6 +143,8 @@
     root.append(h('div', { class: 'controls wrap' },
       h('button', { class: 'btn', onclick: loadReport, text: 'Rescan' }),
       h('button', { class: 'btn', onclick: onSaveReport, text: 'Save to dashboard' }),
+      r.consent.latestAction && !r.consent.recorded
+        ? h('button', { class: 'btn', onclick: onRecordConsent, text: 'Record my cookie choice' }) : null,
       h('button', { class: 'btn', onclick: onFindContact, text: 'Find grievance contact' }),
       h('button', { class: 'btn', onclick: onFileGrievance, text: 'File a grievance' }),
       h('button', { class: 'btn', onclick: onExport, text: 'Export JSON' })
@@ -158,6 +166,16 @@
       if (!token) { showTab('account'); $('authMessage').textContent = 'Log in first, then press "Save to dashboard" again.'; return; }
       await A.saveReport(lastReport);
       actionMsg('Saved. Open the Reports page on your dashboard to see it.');
+    } catch (e) { actionMsg(e.message, true); }
+  }
+
+  // NEW: manual version of the automatic recording (works even if the opt-in is off)
+  async function onRecordConsent() {
+    try {
+      const { token } = await A.getSession();
+      if (!token) { showTab('account'); $('authMessage').textContent = 'Log in first, then press "Record my cookie choice" again.'; return; }
+      await A.recordConsent(lastReport.site, lastReport.consent.latestAction);
+      actionMsg('Recorded: you chose "' + lastReport.consent.latestAction + '" on ' + lastReport.site + '. See the Consent page on your dashboard.');
     } catch (e) { actionMsg(e.message, true); }
   }
 
@@ -248,6 +266,7 @@
     $('loggedOut').classList.toggle('hidden', !!token);
     $('loggedIn').classList.toggle('hidden', !token);
     $('deleteBox').classList.toggle('hidden', !token);
+    $('autoConsent').checked = await A.getAutoConsent();
     if (token && user) $('whoami').textContent = user.email;
     const cfg = await A.config();
     $('backendUrlInput').value = cfg.backendUrl;
@@ -294,6 +313,11 @@
       const r = await A.syncCookies(safe);
       authMsg(r.message || 'Synced.');
     } catch (e) { authMsg(e.message, true); }
+  });
+
+  $('autoConsent').addEventListener('change', async () => {
+    await A.setAutoConsent($('autoConsent').checked);
+    authMsg($('autoConsent').checked ? 'Cookie choices will be recorded on your dashboard.' : 'Cookie choices will no longer be recorded.');
   });
 
   $('saveCfgBtn').addEventListener('click', async () => {

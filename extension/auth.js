@@ -135,12 +135,24 @@
     });
   }
 
+  // NEW: tell the dashboard what the person chose on a website's cookie banner.
+  // Sends ONLY the website name (example.com) and "accept" or "reject". Nothing else.
+  function recordConsent(domain, action) {
+    return request('/consent/record', { method: 'POST', body: { domain: domain, action: action, source: 'extension' } });
+  }
+  // NEW: opt-in switch. Off by default, because it sends the name of the website you are on.
+  async function getAutoConsent() {
+    const r = await chrome.storage.local.get('autoRecordConsent');
+    return !!r.autoRecordConsent;
+  }
+  const setAutoConsent = (on) => chrome.storage.local.set({ autoRecordConsent: !!on });
+
   const findContacts = (domain) => request('/reports/contact/' + encodeURIComponent(domain), { timeoutMs: 70000 });
   const domainSummary = (domain) => request('/reports/domain/' + encodeURIComponent(domain));
 
   root.CMAP = root.CMAP || {};
   root.CMAP.auth = {
-    config, setConfig, getSession, login, register, logout, deleteAccount, syncCookies, saveReport,
+    config, setConfig, getSession, login, register, logout, deleteAccount, recordConsent, getAutoConsent, setAutoConsent, syncCookies, saveReport,
     findContacts, domainSummary, ping, onSlow
   };
 })(typeof self !== 'undefined' ? self : globalThis);

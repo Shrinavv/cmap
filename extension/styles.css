@@ -103,3 +103,5 @@ details summary { cursor: pointer; color: #2563eb; font-size: 12px; margin-top: 
 
 /* NEW: server status banner */
 .banner { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 6px; padding: 6px 8px; margin: 6px 0; font-size: 12px; }
+
+.check-row { display: flex; gap: 6px; align-items: center; margin: 10px 0 2px; font-size: 13px; }

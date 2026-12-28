@@ -31,6 +31,32 @@ const Consent = () => {
     fetchData();
   }, []);
 
+  // NEW: Withdraw. This marks YOUR record as withdrawn. It cannot cancel the website's own consent,
+  // so we say what to do next.
+  const handleWithdraw = async (consent) => {
+    setMessageBad(false);
+    try {
+      await api.post('/consent/withdraw', { consentId: consent._id });
+      setMessage(
+        `Marked as withdrawn for ${consent.domain || 'this record'}. The website itself is not told. ` +
+        `To stop tracking, use the website's "cookie settings" link and delete its cookies in the extension (Cookies tab). ` +
+        `If it keeps tracking you, file a grievance below.`
+      );
+      fetchData();
+    } catch (err) {
+      setMessageBad(true);
+      setMessage('❌ ' + explainError(err, 'Could not withdraw consent'));
+    }
+  };
+
+  // NEW: "File a grievance about this site" fills in the form and scrolls to it
+  const handleComplain = (d) => {
+    setDomain(d);
+    setSubject(`Cookie consent on ${d}`);
+    const el = document.getElementById('grievance-form');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const handleSubmitGrievance = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -56,13 +82,21 @@ const Consent = () => {
       {loadError && <p style={{ color: '#b91c1c' }}>{loadError}</p>}
 
       {/* Consents */}
-      <h2 style={{ margin: '30px 0 15px' }}>Your Active Consents</h2>
-      {consents.length === 0 ? <p>No consents recorded yet.</p> :
-        consents.map(c => <ConsentCard key={c._id} consent={c} onWithdraw={() => {}} />)
-      }
+      <h2 style={{ margin: '30px 0 15px' }}>Your cookie choices</h2>
+      <p style={{ color: '#6b7280', fontSize: 14, marginTop: -8 }}>
+        What you clicked on each website's cookie banner. This is your own record, not a legal consent register held by the website.
+      </p>
+      {consents.length === 0 ? (
+        <p>
+          Nothing recorded yet. In the extension, open the Account tab and turn on "Record my cookie choices",
+          then click Accept or Reject on a website's cookie banner. You can also press "Record my cookie choice" in the report.
+        </p>
+      ) : (
+        consents.map(c => <ConsentCard key={c._id} consent={c} onWithdraw={handleWithdraw} onComplain={handleComplain} />)
+      )}
 
       {/* File Grievance */}
-      <div style={{ marginTop: '50px', padding: '25px', border: '2px solid #ef4444', borderRadius: '12px', background: '#fff' }}>
+      <div id="grievance-form" style={{ marginTop: '50px', padding: '25px', border: '2px solid #ef4444', borderRadius: '12px', background: '#fff' }}>
         <h2 style={{ color: '#b91c1c' }}>File a Grievance</h2>
         <form onSubmit={handleSubmitGrievance}>
           <input

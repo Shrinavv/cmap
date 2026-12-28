@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth.js');
 const admin = require('../middleware/admin.js');   // NEW
+const rateLimit = require('../middleware/rateLimit.js');
 
 // REMOVED: the "--- DEBUG IMPORT CHECK ---" console.log block.
 const {
@@ -15,7 +16,8 @@ const {
 } = require('../controllers/consentController.js');
 
 // Consent routes
-router.post('/record', auth, recordConsent);
+// NEW: at most 120 consent updates per user per hour (a person never clicks that many banners)
+router.post('/record', auth, rateLimit({ windowMs: 60 * 60 * 1000, max: 120, message: 'Too many consent updates. Please try again later.' }), recordConsent);
 router.post('/withdraw', auth, withdrawConsent);
 router.get('/', auth, getConsents);
 
@@ -27,3 +29,4 @@ router.get('/admin/grievances', auth, admin, getAllGrievances);
 router.put('/grievance/:id', auth, admin, updateGrievanceStatus);
 
 module.exports = router;
+

@@ -64,11 +64,14 @@ If there are none, the page tells you how to save one. Scores are indicative, se
 
 Three blocks.
 
-### 1. Your Active Consents
+### 1. Your cookie choices
 
-Shows boxes for each consent saved for you. Each box says Granted or Withdrawn. A **Withdraw Consent** button shows on granted ones.
+One box per website where you clicked Accept or Reject on a cookie banner, filled in by the extension. Each box shows the website, Granted or Not granted, what you clicked and when.
 
-Right now this block is almost always empty and the Withdraw button does nothing. No screen in the project creates consents yet, and the button is not connected. See [Known limits](../known-limits.md).
+- **Withdraw consent** (on granted ones): marks **your record** as withdrawn. It cannot cancel the website's own consent, so the page tells you what to do next: use the site's "cookie settings" link, delete its cookies in the extension, and file a grievance if it keeps tracking you.
+- **File a grievance about this site:** fills in the grievance form below and scrolls to it.
+
+It stays empty until the extension sends something. Turn on **Record my cookie choices** in the extension's Account tab, or press **Record my cookie choice** in a report. This is your own record, not a legal register held by the website. Old records from before this feature show as "(old record)".
 
 ### 2. File a Grievance
 

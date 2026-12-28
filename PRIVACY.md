@@ -6,7 +6,7 @@ CMAP is a student project, run by one person. This page says what it collects. I
 
 When you open a website and click the extension, the report is built **inside your browser**. You do not need an account for this, and nothing is sent anywhere.
 
-Data only leaves your browser when you press a button that says so: **Save to dashboard**, **Sync cookie names**, **Find grievance contact**, or when you log in.
+Data only leaves your browser when you press a button that says so: **Save to dashboard**, **Sync cookie names**, **Find grievance contact**, **Record my cookie choice**, or when you log in. The one exception is **Record my cookie choices** in the Account tab: if you turn it on, your choice on each cookie banner is sent automatically. It is off until you turn it on.
 
 ## What is sent and stored on the server
 
@@ -15,6 +15,7 @@ Data only leaves your browser when you press a button that says so: **Save to da
 | You register | Your name (optional), your email, and your password as a scrambled hash. The real password is never stored. |
 | You press Sync cookie names | For each cookie: website, cookie name, what it is for, which company, when it expires, and the Secure, HttpOnly and SameSite flags. |
 | You press Save to dashboard | The website name and its **origin only** (for example `https://example.com`, never the full page address, so nothing after a `?` is kept), the score and grade, the kinds of data the page collects, the third parties it contacted (name, company, purpose, number of requests, whether consent was expected), the result of each check, cookie counts, whether a cookie banner was seen and what button was used. |
+| You click Accept or Reject on a cookie banner, **and** you turned on "Record my cookie choices" (or pressed "Record my cookie choice") | The website name (for example `example.com`), what you chose (accept or reject), when, and a short history of changes. Nothing else. Off by default. |
 | You file a grievance | The website, your subject and your description. Each person can file 5 per day. |
 
 ## What is never stored
