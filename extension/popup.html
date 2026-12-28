@@ -59,6 +59,12 @@
           <button id="syncBtn" class="btn">Sync cookie list (names only)</button>
           <button id="logoutBtn" class="btn">Logout</button>
         </div>
+        <!-- NEW: opt-in -->
+        <label class="check-row">
+          <input type="checkbox" id="autoConsent">
+          Record my cookie choices on the dashboard
+        </label>
+        <p class="muted small">When you click Accept or Reject on a cookie banner, the website name and your choice are sent to your dashboard. Off by default. Nothing else is sent.</p>
       </div>
       <p id="authMessage" class="msg"></p>
 
@@ -79,6 +85,8 @@
     </section>
   </div>
 
+  <script src="data/trackers.js"></script>
+  <script src="data/cookie-rules.js"></script>
   <script src="rules.js"></script>
   <script src="auth.js"></script>
   <script src="popup.js"></script>

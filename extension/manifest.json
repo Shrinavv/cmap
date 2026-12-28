@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CMAP - Privacy Report (DPDP)",
-  "version": "3.1",
+  "version": "3.3",
   "description": "Shows what data a website collects, who receives it, and how that compares with DPDP Act duties.",
   "minimum_chrome_version": "111",
   "permissions": [
@@ -27,7 +27,7 @@
     },
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["rules.js", "content.js"],
+      "js": ["data/trackers.js", "data/cookie-rules.js", "rules.js", "content.js"],
       "run_at": "document_start",
       "all_frames": true
     }

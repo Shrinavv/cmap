@@ -1,9 +1,21 @@
 // rules.js - all the "knowledge" of the extension in one place.
+// The tracker list and cookie rules are DATA, in data/*.js, loaded before this file.
 // Loaded as a plain script in three places: the service worker (importScripts),
 // the content script (manifest "js" list) and the popup (<script> tag).
 // Everything is attached to self.CMAP.rules so no bundler is needed.
 (function (root) {
   'use strict';
+
+  // NEW: the data files (data/trackers.js, data/cookie-rules.js) must be loaded BEFORE this file.
+  // In the browser they put themselves on CMAP.data. In Node we load them with require().
+  function loadData() {
+    if (root.CMAP && root.CMAP.data && root.CMAP.data.trackers && root.CMAP.data.cookieRules) return root.CMAP.data;
+    if (typeof require === 'function') {
+      return { trackers: require('./data/trackers.js'), cookieRules: require('./data/cookie-rules.js') };
+    }
+    throw new Error('CMAP: data/trackers.js and data/cookie-rules.js must be loaded before rules.js');
+  }
+  const D = loadData();
 
   // ---------------------------------------------------------------- domains
   const TWO_LEVEL = new Set([
@@ -70,77 +82,9 @@
   };
 
   // ---------------------------------------------------------------- trackers
-  // [domain, company, purpose]. Matched against the host and all its parent domains.
-  const TRACKER_LIST = [
-    // Google
-    ['google-analytics.com', 'Google', 'analytics'], ['analytics.google.com', 'Google', 'analytics'],
-    ['googletagmanager.com', 'Google', 'tag_manager'], ['doubleclick.net', 'Google', 'advertising'],
-    ['googlesyndication.com', 'Google', 'advertising'], ['googleadservices.com', 'Google', 'advertising'],
-    ['googletagservices.com', 'Google', 'advertising'], ['recaptcha.net', 'Google', 'security'],
-    ['fonts.googleapis.com', 'Google', 'fonts_cdn'], ['fonts.gstatic.com', 'Google', 'fonts_cdn'],
-    ['ajax.googleapis.com', 'Google', 'fonts_cdn'], ['gstatic.com', 'Google', 'fonts_cdn'],
-    ['youtube.com', 'Google', 'social'], ['youtube-nocookie.com', 'Google', 'social'], ['ytimg.com', 'Google', 'social'],
-    // Meta
-    ['facebook.net', 'Meta', 'advertising'], ['facebook.com', 'Meta', 'social'],
-    ['instagram.com', 'Meta', 'social'], ['fbcdn.net', 'Meta', 'social'],
-    // Microsoft
-    ['clarity.ms', 'Microsoft', 'session_recording'], ['bat.bing.com', 'Microsoft', 'advertising'],
-    ['bing.com', 'Microsoft', 'advertising'], ['msecnd.net', 'Microsoft', 'fonts_cdn'],
-    // LinkedIn / X / TikTok / Pinterest / Snap
-    ['ads.linkedin.com', 'LinkedIn', 'advertising'], ['px.ads.linkedin.com', 'LinkedIn', 'advertising'],
-    ['snap.licdn.com', 'LinkedIn', 'advertising'], ['linkedin.com', 'LinkedIn', 'social'],
-    ['ads-twitter.com', 'X (Twitter)', 'advertising'], ['analytics.twitter.com', 'X (Twitter)', 'advertising'],
-    ['twitter.com', 'X (Twitter)', 'social'], ['x.com', 'X (Twitter)', 'social'],
-    ['analytics.tiktok.com', 'TikTok', 'advertising'], ['tiktok.com', 'TikTok', 'social'],
-    ['ct.pinterest.com', 'Pinterest', 'advertising'], ['pinterest.com', 'Pinterest', 'social'],
-    ['sc-static.net', 'Snap', 'advertising'], ['snapchat.com', 'Snap', 'advertising'],
-    // Session recording / experimentation
-    ['hotjar.com', 'Hotjar', 'session_recording'], ['hotjar.io', 'Hotjar', 'session_recording'],
-    ['fullstory.com', 'FullStory', 'session_recording'], ['mouseflow.com', 'Mouseflow', 'session_recording'],
-    ['crazyegg.com', 'Crazy Egg', 'session_recording'], ['smartlook.com', 'Smartlook', 'session_recording'],
-    ['logrocket.com', 'LogRocket', 'session_recording'], ['lr-ingest.io', 'LogRocket', 'session_recording'],
-    ['inspectlet.com', 'Inspectlet', 'session_recording'],
-    ['optimizely.com', 'Optimizely', 'analytics'], ['vwo.com', 'VWO', 'analytics'],
-    ['visualwebsiteoptimizer.com', 'VWO', 'analytics'],
-    // Product analytics / CRM / engagement
-    ['mixpanel.com', 'Mixpanel', 'analytics'], ['segment.io', 'Segment', 'analytics'], ['segment.com', 'Segment', 'analytics'],
-    ['amplitude.com', 'Amplitude', 'analytics'], ['heap.io', 'Heap', 'analytics'], ['heapanalytics.com', 'Heap', 'analytics'],
-    ['hs-analytics.net', 'HubSpot', 'analytics'], ['hs-scripts.com', 'HubSpot', 'analytics'],
-    ['hsforms.com', 'HubSpot', 'analytics'], ['hubspot.com', 'HubSpot', 'analytics'],
-    ['clevertap-prod.com', 'CleverTap', 'analytics'], ['clevertap.com', 'CleverTap', 'analytics'],
-    ['moengage.com', 'MoEngage', 'analytics'], ['webengage.com', 'WebEngage', 'analytics'], ['webengage.co', 'WebEngage', 'analytics'],
-    ['branch.io', 'Branch', 'advertising'], ['app.link', 'Branch', 'advertising'],
-    ['appsflyer.com', 'AppsFlyer', 'advertising'], ['adjust.com', 'Adjust', 'advertising'],
-    ['scorecardresearch.com', 'Comscore', 'analytics'], ['demdex.net', 'Adobe', 'advertising'],
-    ['omtrdc.net', 'Adobe', 'analytics'], ['2o7.net', 'Adobe', 'analytics'],
-    ['cloudflareinsights.com', 'Cloudflare', 'analytics'],
-    // Ad tech
-    ['criteo.com', 'Criteo', 'advertising'], ['criteo.net', 'Criteo', 'advertising'],
-    ['taboola.com', 'Taboola', 'advertising'], ['outbrain.com', 'Outbrain', 'advertising'],
-    ['adsrvr.org', 'The Trade Desk', 'advertising'], ['quantserve.com', 'Quantcast', 'advertising'],
-    ['adnxs.com', 'Xandr', 'advertising'], ['rubiconproject.com', 'Magnite', 'advertising'],
-    ['pubmatic.com', 'PubMatic', 'advertising'], ['openx.net', 'OpenX', 'advertising'],
-    ['casalemedia.com', 'Index Exchange', 'advertising'], ['amazon-adsystem.com', 'Amazon', 'advertising'],
-    // Monitoring
-    ['sentry.io', 'Sentry', 'error_monitoring'], ['datadoghq.com', 'Datadog', 'error_monitoring'],
-    ['bugsnag.com', 'Bugsnag', 'error_monitoring'], ['newrelic.com', 'New Relic', 'error_monitoring'],
-    ['nr-data.net', 'New Relic', 'error_monitoring'],
-    // Support chat
-    ['intercom.io', 'Intercom', 'support_chat'], ['intercomcdn.com', 'Intercom', 'support_chat'],
-    ['zendesk.com', 'Zendesk', 'support_chat'], ['zdassets.com', 'Zendesk', 'support_chat'],
-    ['freshchat.com', 'Freshworks', 'support_chat'], ['freshworks.com', 'Freshworks', 'support_chat'],
-    ['tawk.to', 'Tawk.to', 'support_chat'], ['crisp.chat', 'Crisp', 'support_chat'], ['drift.com', 'Drift', 'support_chat'],
-    // Payments
-    ['razorpay.com', 'Razorpay', 'payment'], ['stripe.com', 'Stripe', 'payment'], ['stripe.network', 'Stripe', 'payment'],
-    ['paypal.com', 'PayPal', 'payment'], ['cashfree.com', 'Cashfree', 'payment'], ['juspay.in', 'Juspay', 'payment'],
-    ['phonepe.com', 'PhonePe', 'payment'], ['paytm.com', 'Paytm', 'payment'],
-    // Security
-    ['challenges.cloudflare.com', 'Cloudflare', 'security'], ['hcaptcha.com', 'hCaptcha', 'security'],
-    // CDNs
-    ['cdnjs.cloudflare.com', 'Cloudflare', 'fonts_cdn'], ['jsdelivr.net', 'jsDelivr', 'fonts_cdn'],
-    ['unpkg.com', 'unpkg', 'fonts_cdn'], ['cloudfront.net', 'Amazon CloudFront', 'fonts_cdn'],
-    ['akamaihd.net', 'Akamai', 'fonts_cdn'], ['fastly.net', 'Fastly', 'fonts_cdn'], ['jquery.com', 'jQuery', 'fonts_cdn']
-  ];
+  // The list itself lives in data/trackers.js: [domain, company, purpose]. Matched against the host
+  // and all its parent domains.
+  const TRACKER_LIST = D.trackers;
   const TRACKER_MAP = new Map(TRACKER_LIST.map(([d, company, purpose]) => [d, { company, purpose }]));
 
   // Returns { company, purpose } or null. Longest (most specific) domain wins.
@@ -155,40 +99,9 @@
   }
 
   // ----------------------------------------------------------------- cookies
+  // The known cookies live in data/cookie-rules.js:
   // [nameRegex, purpose, company, description, optionalDomainRegex]
-  const COOKIE_DB = [
-    [/^_ga(_.+)?$/, 'analytics', 'Google', 'Google Analytics: tells visitors and sessions apart.'],
-    [/^(_gid|_gat.*|_gac_.+|_gaexp)$/, 'analytics', 'Google', 'Google Analytics: visitor / campaign tracking.'],
-    [/^_gcl_.+$/, 'advertising', 'Google', 'Google Ads: remembers which ad led you here.'],
-    [/^(IDE|DSID|ANID|test_cookie)$/, 'advertising', 'Google', 'Google DoubleClick: ad targeting and measurement.'],
-    [/^(NID|1P_JAR|AEC)$/, 'advertising', 'Google', 'Google: ad personalisation and anti-abuse.', /google\./],
-    [/^(SID|HSID|SSID|APISID|SAPISID|SIDCC|__Secure-[13]PS?ID.*|__Secure-[13]PAPISID|SOCS|CONSENT)$/, 'security', 'Google', 'Google: sign-in, security and consent state.', /google\.|youtube\./],
-    [/^(_fbp|_fbc)$/, 'advertising', 'Meta', 'Meta Pixel: identifies your browser for ad measurement.'],
-    [/^(fr|datr|sb)$/, 'advertising', 'Meta', 'Meta: ad delivery and security.', /facebook\.|instagram\./],
-    [/^(c_user|xs)$/, 'essential', 'Meta', 'Meta: keeps you signed in.', /facebook\.|instagram\./],
-    [/^_hj.+/, 'session_recording', 'Hotjar', 'Hotjar: records how you move and click.'],
-    [/^(_clck|_clsk|CLID|SRM_B)$/, 'session_recording', 'Microsoft', 'Microsoft Clarity: session recording and heatmaps.'],
-    [/^(MUID|MR|SM|ANONCHK|_uet.+)$/, 'advertising', 'Microsoft', 'Microsoft Advertising: ad tracking.'],
-    [/^__utm.+$/, 'analytics', 'Google', 'Legacy Google Analytics campaign tracking.'],
-    [/^ajs_(user_id|anonymous_id|group_id)$/, 'analytics', 'Segment', 'Segment: anonymous visitor ID.'],
-    [/^(mp_.+_mixpanel|mixpanel.*)$/, 'analytics', 'Mixpanel', 'Mixpanel: product analytics ID.'],
-    [/^(amplitude_id.*|amp_.+)$/, 'analytics', 'Amplitude', 'Amplitude: product analytics ID.'],
-    [/^(li_.+|bcookie|bscookie|lidc|UserMatchHistory|AnalyticsSyncHistory|lms_.+)$/, 'advertising', 'LinkedIn', 'LinkedIn: ad targeting and analytics.'],
-    [/^(personalization_id|guest_id.*)$/, 'advertising', 'X (Twitter)', 'X: personalisation and ad tracking.'],
-    [/^(_ttp|_tt_.+|tt_.+|ttwid)$/, 'advertising', 'TikTok', 'TikTok: ad tracking.'],
-    [/^(_pin_unauth|_pinterest_.+|_routing_id)$/, 'advertising', 'Pinterest', 'Pinterest: ad tracking.'],
-    [/^(_scid|sc_at|_sctr)$/, 'advertising', 'Snap', 'Snap Pixel: ad tracking.'],
-    [/^(__hs.+|hubspotutk)$/, 'analytics', 'HubSpot', 'HubSpot: visitor tracking and lead attribution.'],
-    [/^(_dd_s|dd_cookie_test.*)$/, 'error_monitoring', 'Datadog', 'Datadog: performance monitoring session.'],
-    [/^(_vwo.+|_vis_opt.+|optimizely.*)$/, 'analytics', 'A/B testing tool', 'A/B testing: which variant you were shown.'],
-    [/^(WZRK.+|_wzrk.+|clevertap.*)$/i, 'analytics', 'CleverTap', 'CleverTap: engagement tracking.'],
-    [/^(_cfuvid|cf_clearance|__cf_bm|__cflb|cf_chl_.+)$/, 'security', 'Cloudflare', 'Cloudflare: bot protection.'],
-    [/^(OptanonConsent|OptanonAlertBoxClosed|CookieConsent|cookieconsent_status|euconsent-v2|cookie_consent.*|cmplz_.+|moove_gdpr.+|borlabs-cookie)$/i,
-      'consent_record', 'Consent banner', 'Remembers the cookie choice you made.'],
-    [/^(PHPSESSID|JSESSIONID|ASP\.NET_SessionId|connect\.sid|sessionid|session|sid|laravel_session|_session_id|express:sess.*|_csrf|csrftoken|XSRF-TOKEN|csrf_token|__RequestVerificationToken)$/i,
-      'essential', '', 'Keeps you logged in / protects forms (session or CSRF).'],
-    [/^(lang|locale|language|theme|currency|country|i18n.*|NEXT_LOCALE)$/i, 'preferences', '', 'Remembers a display preference.']
-  ];
+  const COOKIE_DB = D.cookieRules;
 
   // Falls back to guessing from the name. guess:true means "not found in the database".
   function classifyCookie(c) {

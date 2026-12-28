@@ -1,7 +1,7 @@
 // background.js - MV3 service worker. It is NOT persistent: Chrome stops it after ~30s idle,
 // so everything we learn about a tab is kept in chrome.storage.session (and cached in memory).
 // It watches network requests and cookie changes (observe-only) and builds the report on demand.
-importScripts('rules.js', 'analyzer.js');
+importScripts('data/trackers.js', 'data/cookie-rules.js', 'rules.js', 'analyzer.js', 'auth.js');   // data files first   // CHANGED: auth.js lets us tell the backend about a cookie choice
 
 const { registrableDomain, classifyHost, PURPOSES } = self.CMAP.rules;
 
@@ -232,6 +232,23 @@ async function handle(msg, sender) {
       if (!sender.tab) return {};
       const s = await getState(sender.tab.id);
       if (s.consent.actions.length < 10) s.consent.actions.push({ action: msg.action, at: msg.t });
+      s.consent.latest = { action: msg.action, at: msg.t };
+      s.consent.recorded = null;          // the newest choice is not on the dashboard yet
+      s.consent.recordError = '';
+      saveSoon(sender.tab.id);
+
+      // NEW: if the person turned on "record my cookie choices" AND is logged in, tell the backend.
+      // Only the website name and accept/reject are sent. Nothing is sent otherwise.
+      try {
+        const A = self.CMAP.auth;
+        const { token } = await A.getSession();
+        if (token && (await A.getAutoConsent()) && s.site) {
+          await A.recordConsent(s.site, msg.action);
+          s.consent.recorded = { action: msg.action, at: Date.now() };
+        }
+      } catch (e) {
+        s.consent.recordError = String((e && e.message) || e);   // shown in the popup; the button there can retry
+      }
       saveSoon(sender.tab.id);
       return {};
     }
@@ -253,3 +270,4 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   handle(msg, sender).then(sendResponse).catch((e) => sendResponse({ ok: false, error: String(e && e.message || e) }));
   return true;   // async response
 });
+
