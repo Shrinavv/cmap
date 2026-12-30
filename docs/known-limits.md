@@ -81,12 +81,13 @@ If you plan to put this on the internet, fix these first.
 1. **Login token is kept in `localStorage`** in the dashboard. Any script running on that page could read it.
 2. **Limits are simple.** Login (10 tries per 15 minutes per IP address), sign-up (5 per hour per IP address), account deletion (5 per 15 minutes) and complaints (5 per person per 24 hours) are limited. The counters live in the server's memory, so a restart (including Render waking up) resets them. Passwords must be 8 or more characters. **Email addresses are not verified**: anyone can register with an address that is not theirs. Fixing that needs a real email service.
 3. **The grievance crawler sends real emails** to real addresses. Guessed addresses (`grievance@`, `dpo@`, `privacy@`, `support@`) are used when nothing better is found.
-4. **The email crawler accepts broken HTTPS certificates.**
-5. **Emails are sent with `EMAIL_USER`** as the sender, and the code is tied to Gmail.
-6. **Any browser extension can call the API** unless you set `EXTENSION_ID` in `.env`. Any logged-in user can start the contact crawler (one search per 10 seconds each).
-7. **The extension asks for access to all websites** and can see which sites you visit. Everything is analysed locally and only sent to the backend when you press a button. Saved reports contain the website's name and a summary of its trackers, so they reveal which sites you visited. Treat the database as private data.
-8. **Old rows may contain cookie values.** Versions before the reports feature stored a truncated `value` for each cookie. New syncs never do, but old rows stay until you wipe them (see [database](backend/database.md#starting-fresh)).
-9. **Domain summary is shared.** `GET /reports/domain/:domain` returns counts and top tracker names combined from all users' saved reports (no user details).
+4. **Request-form detection is pattern based.** It can miss a form that is built by JavaScript or hidden behind a button, and a low-confidence result can be wrong. A site (or someone who edits its page) could point a "request" link anywhere, so the popup shows the web address and only opens it when you press the button. Nothing is submitted for you. Some sites (for example apnews.com) refuse the server's crawler; the popup then tries the privacy pages it saw in your browser (at most 3 pages of the same website, using your normal browser session). A page that builds its text with JavaScript can still be missed.
+5. **The email crawler accepts broken HTTPS certificates.**
+6. **Emails are sent with `EMAIL_USER`** as the sender, and the code is tied to Gmail.
+7. **Any browser extension can call the API** unless you set `EXTENSION_ID` in `.env`. Any logged-in user can start the contact crawler (one search per 10 seconds each).
+8. **The extension asks for access to all websites** and can see which sites you visit. Everything is analysed locally and only sent to the backend when you press a button. Saved reports contain the website's name and a summary of its trackers, so they reveal which sites you visited. Treat the database as private data.
+9. **Old rows may contain cookie values.** Versions before the reports feature stored a truncated `value` for each cookie. New syncs never do, but old rows stay until you wipe them (see [database](backend/database.md#starting-fresh)).
+10. **Domain summary is shared.** `GET /reports/domain/:domain` returns counts and top tracker names combined from all users' saved reports (no user details).
 
 ## What was fixed compared with the old version
 

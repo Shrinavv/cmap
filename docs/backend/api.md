@@ -255,11 +255,26 @@ Answer (200):
 {
   "success": true,
   "domain": "example.com",
-  "contacts": [ { "email": "dpo@example.com", "source": "scraped:/privacy", "confidence": "high" } ]
+  "contacts": [ { "email": "dpo@example.com", "source": "scraped:/privacy", "confidence": "high" } ],
+  "channels": [ {
+    "url": "https://privacyportal.onetrust.com/webform/...",
+    "host": "privacyportal.onetrust.com",
+    "label": "Privacy request form (OneTrust)",
+    "kind": "web-form",
+    "provider": "OneTrust",
+    "confidence": "high",
+    "source": "scraped:/privacystatement"
+  } ],
+  "pages": [ "https://example.com/privacystatement" ]
 }
 ```
 
-`contacts` is an empty list if nothing was found (it does **not** return guessed addresses). Rules:
+- `contacts` is an empty list if nothing was found (it does **not** return guessed addresses).
+- `channels` (new) are places to **submit a request** when a site publishes a form instead of an email: `kind` is `web-form` or `request-page`; `provider` is the portal company (OneTrust, TrustArc, ...) or `null`; `confidence` is `high` (known portal), `medium` (the site's own request page) or `low` (unclear). At most 5. The server never opens or submits these forms; it only reports the link. Only `https` links with a normal host name are returned.
+- `pages` (new) are up to 3 privacy pages of the site that were read, so a person can read them when both lists are empty.
+- Older clients ignore the two new fields.
+
+Rules:
 
 - Invalid domain (for example `localhost`): 400.
 - One search per user every 10 seconds. A faster second call gets 429 `{"message":"Please wait a few seconds before searching again."}`.

@@ -6,6 +6,7 @@ const https = require('https');
 const zlib = require('zlib');
 const net = require('net');
 const dnsLib = require('dns');
+const { extractLinks, detectRequestChannels, mergeChannels } = require('../lib/requestChannels.js');
 
 // Optional dependencies. Without cheerio the crawler is skipped and the old guessed
 // addresses are used, so the controller keeps working until you install them:
@@ -88,7 +89,6 @@ const FALLBACK_PATHS = [
   '/data-protection', '/contact-us', '/contact'
 ];
 
-const SKIP_EXT = /\.(png|jpe?g|gif|svg|webp|ico|css|js|zip|mp4|mp3|docx?|xlsx?|pptx?)$/i;
 const PDF_LINK_RE = /privacy|grievance|dpo|data.?protection|redressal|nodal/i;
 
 const EMAIL_RE_G = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
@@ -297,31 +297,6 @@ const forEachTextNode = (rootNode, cb) => {
   }
 };
 
-const extractLinks = ($, pageUrl) => {
-  const links = [];
-  $('a[href]').each((_, a) => {
-    const href = ($(a).attr('href') || '').trim();
-    if (!href || /^(#|mailto:|tel:|javascript:)/i.test(href)) return;
-    let url;
-    try {
-      const parsed = new URL(href, pageUrl);
-      parsed.hash = '';
-      url = parsed;
-    } catch (e) { return; }
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-    if (SKIP_EXT.test(url.pathname)) return;
-
-    // footer / nav links are prioritised
-    const priority = $(a).parents().filter((__, el) =>
-      /footer|nav/i.test(`${el.name || ''} ${(el.attribs && el.attribs.class) || ''} ${(el.attribs && el.attribs.id) || ''}`)
-    ).length > 0;
-
-    const text = [$(a).text(), $(a).attr('title') || '', $(a).attr('aria-label') || '']
-      .join(' ').replace(/\s+/g, ' ').trim();
-    links.push({ url: url.toString(), text, priority });
-  });
-  return links;
-};
 
 const fetchPage = async (urlStr) => {
   const res = await httpGet(urlStr);
@@ -501,8 +476,8 @@ const collectContacts = (found, page, allowedBases, primaryHost) => {
 };
 
 // ---------- crawl -----------------------------------------------------------
-// Returns [{ email, source, confidence }], best candidates first.
-const crawlForContacts = async (domain) => {
+// Returns { contacts: [{ email, source, confidence }], channels: [...], pages: [url] }.
+const crawlSite = async (domain) => {
   const deadline = Date.now() + CRAWL_DEADLINE_MS;
   const bare = stripWww(domain);
   const startUrls = [`https://${domain}`];
@@ -518,7 +493,7 @@ const crawlForContacts = async (domain) => {
   }
   if (!home) {
     console.warn(`[DPDP finder] ${domain}: homepage could not be fetched (tried ${startUrls.join(', ')}). Set DPDP_DEBUG=1 to see why.`);
-    return [];
+    return { contacts: [], channels: [], pages: [] };
   }
   dpdpLog('homepage', home.url, 'links found:', home.links.length,
     '| in footer/nav:', home.links.filter(l => l.priority).length);
@@ -533,6 +508,12 @@ const crawlForContacts = async (domain) => {
   const found = new Map();
   let pagesFetched = 1;
   collectContacts(found, home, allowedBases, primaryHost);
+  let channels = [];
+  const pages = [];
+  const addChannels = (pg) => {
+    channels = mergeChannels(channels, detectRequestChannels(pg.links, { source: sourceLabel(pg.url, primaryHost), allowedBases }));
+  };
+  addChannels(home);
 
   // Depth 1..MAX_DEPTH: follow keyword-matching links, bounded by page/time caps
   let frontier = [home];
@@ -555,6 +536,8 @@ const crawlForContacts = async (domain) => {
         visited.add(urlKey(sub.url));
         pagesFetched++;
         collectContacts(found, sub, allowedBases, primaryHost);
+        addChannels(sub);
+        if (pages.length < 3 && inSite(new URL(sub.url).hostname, allowedBases)) pages.push(sub.url);
         nextFrontier.push(sub);
       }
     }
@@ -562,26 +545,35 @@ const crawlForContacts = async (domain) => {
     if (!frontier.length || pagesFetched >= MAX_PAGES || Date.now() > deadline) break;
   }
 
-  return [...found.values()]
+  const contacts = [...found.values()]
     .sort((a, b) =>
       (CONFIDENCE_RANK[b.confidence] - CONFIDENCE_RANK[a.confidence]) || (b.score - a.score))
     .map(v => ({ email: v.email, source: v.source, confidence: v.confidence }));
+  return { contacts, channels, pages };
 };
 
-const findDpdpContacts = async (domain) => {
+const crawlForContacts = async (domain) => (await crawlSite(domain)).contacts;
+
+// Full result: emails + request channels (web forms) + privacy pages worth reading.
+const findDpdpResult = async (domain) => {
+  const empty = { contacts: [], channels: [], pages: [] };
   if (!cheerio) {
     console.warn('[DPDP finder] skipped: "cheerio" is not installed (run npm i cheerio in the backend folder).');
-    return [];
+    return empty;
   }
   if (!DOMAIN_RE.test(domain)) {
     console.warn('[DPDP finder] skipped: not a crawlable domain name:', domain);
-    return [];
+    return empty;
   }
-  const found = await crawlForContacts(domain);
-  console.log(`[DPDP finder] ${domain}: ${found.length} candidate(s)` +
+  const result = await crawlSite(domain);
+  const found = result.contacts;
+  console.log(`[DPDP finder] ${domain}: ${found.length} candidate(s), ${result.channels.length} request channel(s)` +
     (found.length ? ' ' + JSON.stringify(found) : ' - using the guessed addresses'));
-  return found;
+  return result;
 };
+
+// Emails only (kept as before: used by the grievance email sender).
+const findDpdpContacts = async (domain) => (await findDpdpResult(domain)).contacts;
 
 // Prefer "high" confidence contacts, then "medium"; otherwise the original guesses.
 const pickRecipients = (candidates, domain) => {
@@ -852,6 +844,7 @@ module.exports = {
   getGrievances,
   updateGrievanceStatus,
   getAllGrievances,
+  findDpdpResult,      // NEW: emails + request channels
   findDpdpContacts     // NEW: used by reportController ("Find grievance contact")
 };
 

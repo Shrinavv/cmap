@@ -181,17 +181,85 @@
 
   async function onFindContact() {
     const box = $('contactBox');
-    box.replaceChildren(h('p', { class: 'muted', text: 'Searching the site for a grievance / DPO email. This can take up to 40 seconds...' }));
+    box.replaceChildren(h('p', { class: 'muted', text: 'Searching the site for a grievance / DPO email or a request form. This can take up to 40 seconds...' }));
     try {
       const data = await A.findContacts(lastReport.site);
-      box.replaceChildren();
-      if (!data.contacts.length) {
-        box.append(h('p', { text: 'No grievance or DPO email found automatically. Check the privacy policy page.' }));
-        return;
+      const contacts = data.contacts || [];
+      let channels = data.channels || [];   // older servers do not send this
+      let fromBrowser = false;
+      if (!channels.length) {
+        // The server may be blocked by the site (403). Try again from this browser.
+        channels = await browserChannels();
+        fromBrowser = channels.length > 0;
       }
-      box.append(h('p', { text: 'Possible contacts found:' }),
-        h('ul', null, ...data.contacts.map((c) => h('li', { text: c.email + '  (' + c.confidence + ' confidence, ' + c.source + ')' }))));
+      let pages = data.pages || [];
+      if (!pages.length) { const n = (lastReport.checks || []).find((c) => c.id === 'notice'); pages = ((n && n.details) || []).filter((u) => /^https:\/\//i.test(u)).slice(0, 3); }
+      box.replaceChildren();
+
+      if (contacts.length) {
+        box.append(h('p', { text: 'Possible contacts found:' }),
+          h('ul', null, ...contacts.map((c) => h('li', { text: c.email + '  (' + c.confidence + ' confidence, ' + c.source + ')' }))));
+      }
+
+      if (channels.length) {
+        box.append(h('p', { text: contacts.length ? 'Or send your request through the site\'s own form:' : 'No DPO email found, but the site has a request form:' }),
+          h('ul', null, ...channels.map((c) => h('li', null,
+            h('div', { text: c.label }),
+            h('div', { class: 'muted small', text: c.host + '  (' + c.confidence + ' confidence' + (c.provider ? ', ' + c.provider : '') + (fromBrowser ? ', read by your browser' : '') + ')' }),
+            h('button', { class: 'btn small', text: 'Open form', onclick: () => openChannel(c.url) })))),
+          h('p', { class: 'muted small', text: 'Check the web address before you type any personal details. Nothing is sent from here.' }));
+      }
+
+      if (channels.length || contacts.length) {
+        box.append(h('p', { class: 'muted small', text: 'The checks above only read this one page. This site-wide search found a way to contact them or make a request, so "Contact & grievance" and "Your rights" may be less bad than they look.' }));
+      }
+
+      if (!contacts.length && !channels.length) {
+        box.append(h('p', { text: 'No grievance email or request form found automatically. These pages may explain how to contact them:' }));
+        if (pages.length) {
+          box.append(h('ul', null, ...pages.map((u) => h('li', null,
+            h('div', { class: 'muted small', text: u }),
+            h('button', { class: 'btn small', text: 'Open page', onclick: () => openChannel(u) })))));
+        }
+      }
     } catch (e) { box.replaceChildren(h('p', { class: 'msg err', text: e.message })); }
+  }
+
+  // Fallback: read the site's privacy pages with THIS browser (the server is often blocked).
+  // Only https pages of the same website are fetched, at most 3, each with a 10 second limit.
+  async function browserChannels() {
+    try {
+      if (!root_CMAP().channels) return [];
+      const C = root_CMAP().channels;
+      const site = String(lastReport.site || '').toLowerCase().replace(/^www\./, '');
+      const notice = (lastReport.checks || []).find((c) => c.id === 'notice');
+      const urls = ((notice && notice.details) || []).filter((u) => {
+        try { const x = new URL(u); return x.protocol === 'https:' && (x.hostname.replace(/^www\./, '') === site || x.hostname.endsWith('.' + site)); }
+        catch (e) { return false; }
+      }).slice(0, 3);
+      let all = [];
+      for (const u of urls) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 10000);
+        try {
+          const res = await fetch(u, { signal: ctrl.signal, credentials: 'include' });
+          const type = res.headers.get('content-type') || '';
+          if (!res.ok || !/html/i.test(type)) continue;
+          const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+          const found = C.detectRequestChannels(C.linksFromDocument(doc, res.url || u),
+            { source: 'your browser:' + new URL(u).pathname, allowedBases: new Set([site]) });
+          all = C.mergeChannels(all, found);
+        } catch (e) { /* this page could not be read; try the next */ } finally { clearTimeout(t); }
+      }
+      return all;
+    } catch (e) { return []; }
+  }
+  function root_CMAP() { return self.CMAP || {}; }
+
+  // Only http(s) addresses are opened (the server already filters, this is a second check).
+  function openChannel(url) {
+    if (!/^https:\/\//i.test(url)) return;
+    chrome.tabs.create({ url });
   }
 
   async function onFileGrievance() {

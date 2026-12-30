@@ -52,7 +52,7 @@ How many cookies belong to this site and its outside services, how many look lik
 |---|---|
 | **Rescan** | Reads the page again and rebuilds the report. Use it after you click a banner. |
 | **Save to dashboard** | Saves a summary of this report to your account. Needs login. If you are not logged in it takes you to the Account tab. |
-| **Find grievance contact** | Asks the backend to search the site for a DPO or grievance email. Can take up to 40 seconds. Needs login and the backend. |
+| **Find grievance contact** | Asks the backend to search the site for a DPO or grievance email, and for a web form where you can submit a privacy request (shown with an **Open form** button). If the server finds no form (many big sites block the server with a 403), the popup reads the site's privacy page itself, with your own browser, and looks again ("read by your browser"). Always check the web address before typing personal details. Can take up to 40 seconds. Needs login and the backend. |
 | **File a grievance** | Opens the dashboard's Consent page with this website's domain already filled in. |
 | **Export JSON** | Downloads the full report as a file. Nothing is sent anywhere. |
 

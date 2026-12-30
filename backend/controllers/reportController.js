@@ -1,6 +1,6 @@
 const SiteReport = require('../models/SiteReport.js');
-// findDpdpContacts is the crawler already built in consentController.js (now exported).
-const { findDpdpContacts } = require('./consentController.js');
+// findDpdpResult is the crawler already built in consentController.js (now exported).
+const { findDpdpResult } = require('./consentController.js');
 
 const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const STATUSES = new Set(['pass', 'warn', 'fail', 'info', 'na', 'unknown']);
@@ -112,8 +112,8 @@ const getContacts = async (req, res) => {
     const t = setTimeout(() => lastCrawl.delete(key), COOLDOWN_MS);
     if (t.unref) t.unref();
 
-    const contacts = await findDpdpContacts(domain);
-    res.json({ success: true, domain, contacts });
+    const { contacts, channels, pages } = await findDpdpResult(domain);
+    res.json({ success: true, domain, contacts, channels, pages });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

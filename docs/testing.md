@@ -110,7 +110,7 @@ Filing a grievance can send a **real email** to the website you name. For testin
 
 ### D. Grievance contact and grievance
 
-1. In the report, click **Find grievance contact**. Expect "Searching..." for up to 40 seconds, then a list of emails or "No grievance or DPO email found automatically". With `DPDP_DEBUG=1` the backend terminal shows the crawl.
+1. In the report, click **Find grievance contact**. Expect "Searching..." for up to 40 seconds, then a list of emails and/or request forms (with an **Open form** button), or "No grievance email or request form found automatically". With `DPDP_DEBUG=1` the backend terminal shows the crawl.
 2. Click it twice quickly. Expect the second to fail with a "Please wait a few seconds" message.
 3. Click **File a grievance**. Expect: the dashboard opens `/consent?domain=...` with the domain already filled in.
 4. Fill subject `Test` and description `This is a test`, click **Submit & Notify Website**.

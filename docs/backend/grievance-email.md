@@ -21,8 +21,9 @@ The backend reads the website like a visitor and looks for a privacy officer ema
 3. **Go one level deeper.** On those pages it follows links with words like *dpo*, *grievance*, *redressal*, *india*, *addendum*, *contact*, *rights*.
 4. **If the home page has no such links** (for example when the footer is built by JavaScript), it tries common paths like `/privacy-policy`, `/grievance-redressal`, `/contact-us`.
 5. **Read PDF privacy policies** if the optional `pdf-parse` package is installed (it is in `package.json`).
-6. **Find email addresses on each page.** It also reads emails that are hidden: `mailto:` links, Cloudflare-protected emails, and text like `name [at] site [dot] com`.
-7. **Score each email.** An email gets higher marks when:
+6. **Find request forms on each page** (new). Many sites have no DPO email, only a web form (for example a OneTrust or TrustArc privacy portal). The crawler looks at the links on every page it already opened. A link is kept when it points to a known privacy-portal company, or when the link, its address or the sentence around it says things like "submit a request", "web form", "privacy request", "data request". Link text such as "here" works because the surrounding sentence is also checked. Unsafe addresses (not https, IP addresses, localhost, `user:password@`) are dropped. The crawler only reads these links; it never opens or fills the form. Code: `backend/lib/requestChannels.js`.
+7. **Find email addresses on each page.** It also reads emails that are hidden: `mailto:` links, Cloudflare-protected emails, and text like `name [at] site [dot] com`.
+8. **Score each email.** An email gets higher marks when:
    - it sits next to words like "Data Protection Officer" or "Grievance Officer",
    - the part before `@` has words like `grievance`, `dpo`, `privacy`, `legal`, `compliance`, `data`,
    - the page mentions the DPDP Act or India contact details,
