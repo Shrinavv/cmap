@@ -6,6 +6,8 @@ CMAP is a student project, run by one person. This page says what it collects. I
 
 When you open a website and click the extension, the report is built **inside your browser**. You do not need an account for this, and nothing is sent anywhere.
 
+When you press **Find grievance contact**, the popup may also fetch the privacy page(s) of the website you are on (same website only, at most 3, using your normal browser session) to look for a privacy request form. What it reads stays in your browser. Only the website name is sent to our server for the search. Nothing is submitted to any form.
+
 Data only leaves your browser when you press a button that says so: **Save to dashboard**, **Sync cookie names**, **Find grievance contact**, **Record my cookie choice**, or when you log in. The one exception is **Record my cookie choices** in the Account tab: if you turn it on, your choice on each cookie banner is sent automatically. It is off until you turn it on.
 
 ## What is sent and stored on the server

@@ -55,6 +55,10 @@ Always listening, even though the browser stops it when idle. It:
 
 "Third party" means the host's main domain is different from the website's main domain. The extension uses a short built-in list of two-part endings (like `co.in`) instead of the full public-suffix list, which is good enough for most sites.
 
+### 3b. `channels.js` (request forms, popup only)
+
+When you press "Find grievance contact", the backend crawler looks for a DPO email and for privacy request forms. Some sites (apnews.com, for example) answer the server with an error. Then `popup.js` fetches the privacy page links the report already found (same website only, https only, at most 3 pages, 10 seconds each) using your browser, and `channels.js` looks for links to portals such as OneTrust or TrustArc. It only reads links. Nothing is submitted, and the form opens only when you press **Open form**.
+
 ### 4. `analyzer.js` and `rules.js` (the brain)
 
 `rules.js` holds the knowledge, and the two big lists live in `data/` so they are easy to extend (see [data files](data-files.md)):

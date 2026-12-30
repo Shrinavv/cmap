@@ -21,7 +21,7 @@ These check the report logic, the tracker and cookie lists, the rate limiter, co
 
 The same tests run on GitHub on every push (the **Actions** tab). A green tick means they passed and the dashboard builds.
 
-What is covered: `tests/analyzer.test.js` (report, score, evidence, cookie guesses), `tests/rules.test.js` (domains, trackers, cookie names), `tests/data.test.js` (data files and script load order), `tests/require.test.js`, `tests/rateLimit.test.js`, `tests/consent-record.test.js` and `tests/auth-delete.test.js`.
+What is covered: `tests/analyzer.test.js` (report, score, evidence, cookie guesses), `tests/rules.test.js` (domains, trackers, cookie names), `tests/data.test.js` (data files and script load order), `tests/require.test.js`, `tests/rateLimit.test.js`, `tests/consent-record.test.js` and `tests/auth-delete.test.js`, `tests/request-channels.test.js` (finding request forms) and `tests/browser-channels.test.js` (browser and server copies agree).
 
 What is not covered: the popup screens, the dashboard pages, real network requests and the contact finder. Test those by hand with the parts below.
 

@@ -5,7 +5,7 @@ CMAP helps a person see **what data a website takes when they open it**, who els
 | Part | What it is | Where |
 |---|---|---|
 | **Extension** | A browser add-on (Manifest V3). On any website it shows a **privacy report**: data taken, third parties, cookies, and DPDP checks with a grade. It also has a cookie manager. | `extension/` |
-| **Backend** | A server (Node.js + Express + MongoDB). It stores users, saved reports, synced cookie names, consents and complaints. It also finds a website's grievance / DPO email. | `backend/` |
+| **Backend** | A server (Node.js + Express + MongoDB). It stores users, saved reports, synced cookie names, consents and complaints. It also finds a website's grievance / DPO email or its privacy request form (OneTrust, TrustArc, ...). | `backend/` |
 | **Dashboard** | A website (React). You log in, see your saved website reports and synced cookies, and file a complaint against a website. | `dashboard/` |
 | **Docs** | Everything explained step by step. | `docs/` |
 
@@ -175,7 +175,7 @@ Everything is in the [docs](docs/README.md) folder.
 | Install, `.env`, MongoDB, run | [docs/backend/setup.md](docs/backend/setup.md) |
 | Every API URL with examples | [docs/backend/api.md](docs/backend/api.md) |
 | Database tables | [docs/backend/database.md](docs/backend/database.md) |
-| How complaint emails are found and sent | [docs/backend/grievance-email.md](docs/backend/grievance-email.md) |
+| How complaint emails and request forms are found and sent | [docs/backend/grievance-email.md](docs/backend/grievance-email.md) |
 | **Dashboard** | |
 | What it does and how it is laid out | [docs/dashboard/overview.md](docs/dashboard/overview.md) |
 | Install and run | [docs/dashboard/setup.md](docs/dashboard/setup.md) |
@@ -224,6 +224,7 @@ cmap/
     ├── content.js             reads forms, cookie banner, privacy links
     ├── data/                  tracker list and cookie rules (data only)
     ├── rules.js               domain, tracker and cookie functions, form-field detectors
+    ├── channels.js            finds privacy request forms on a page read by your browser
     ├── analyzer.js            turns what was seen into the report and DPDP checks
     ├── popup.html / popup.js  the popup (Report, Cookies, Account tabs)
     ├── auth.js                login and backend calls

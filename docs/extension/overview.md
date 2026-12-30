@@ -9,7 +9,7 @@ It is a **Manifest V3** extension. The name shown in the browser is **CMAP - Pri
 1. **Privacy report for the current website.** It shows the data the page takes, which outside companies receive data, which cookies were set, and a set of DPDP Act checks with a grade from A to E. This works **without an account**.
 2. **Cookie manager.** Lists the cookies in your browser with a guessed purpose, lets you search and delete them.
 3. **Account tab.** Log in to save reports to your dashboard, sync cookie names, and set the server addresses.
-4. **Grievance helpers.** "Find grievance contact" asks the backend to search the site for a DPO or grievance email. "File a grievance" opens the dashboard form with the domain already filled in.
+4. **Grievance helpers.** "Find grievance contact" asks the backend to search the site for a DPO or grievance email or a privacy request form. If the server is blocked by the site, the popup reads the site's privacy page itself with your browser. "File a grievance" opens the dashboard form with the domain already filled in.
 5. **Badge.** The icon shows a red number: how many tracking-type outside services the current page contacted.
 
 ## Files
@@ -23,6 +23,7 @@ extension/
 ├── data/             DATA ONLY: trackers.js (known tracker hosts) and cookie-rules.js (known cookies)
 ├── rules.js          domain, tracker and cookie functions, form-field detectors, banner and link patterns
 ├── analyzer.js       turns what was seen into the report, DPDP checks and score
+├── channels.js       finds privacy request forms (OneTrust etc.) in a page your browser fetched
 ├── popup.html        the popup window (three tabs)
 ├── popup.js          the popup logic
 ├── auth.js           login and every call to the backend

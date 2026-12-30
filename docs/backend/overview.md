@@ -8,7 +8,7 @@ It has no screen. The dashboard and the extension talk to it over HTTP.
 
 1. **Accounts.** Register and login. Passwords (8 characters or more) are stored scrambled (hashed with bcrypt), never as plain text. Emails are stored in lower case. After login you get a token that lasts 7 days.
 2. **Reports.** Saves the website privacy reports sent by the extension (a summary only) and gives them back to the dashboard. Can also show what other saved reports say about the same website.
-3. **Grievance contact search.** Runs the crawler to find a website's DPO or grievance email and returns the candidates to the extension.
+3. **Grievance contact search.** Runs the crawler to find a website's DPO or grievance email and any privacy request form (a link, never submitted) and returns them to the extension.
 4. **Cookies.** Saves the list of cookie **names** (with domain, purpose and flags) sent by the extension. Gives the list back to the dashboard. Cookie values are never stored.
 5. **Consents.** Saves whether a user said yes or no to a type of cookie (necessary, analytics, marketing, preferences).
 6. **Grievances.** Saves a complaint about a website. In the background it looks for that website's privacy officer email and sends the complaint by email.
